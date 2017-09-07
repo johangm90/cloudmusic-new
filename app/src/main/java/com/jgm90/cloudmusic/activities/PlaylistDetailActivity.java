@@ -30,7 +30,7 @@ import butterknife.Unbinder;
 import icepick.State;
 import jp.wasabeef.recyclerview.animators.SlideInUpAnimator;
 
-public class PlaylistDetailActivity extends AppCompatActivity implements DialogCaller {
+public class PlaylistDetailActivity extends BaseActivity implements DialogCaller {
 
     public final static String LIST_STATE_KEY = "recycler_list_state";
     public final static String LIST_ARRAY = "recycler_list_model";
