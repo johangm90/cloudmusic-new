@@ -484,6 +484,7 @@ public class NowPlayingActivity extends BaseActivity {
                 @Override
                 public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
                     if (b) {
+                        resetLyricsView();
                         player_service.seek(i);
                     }
                 }

@@ -2,7 +2,8 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="wrap_content"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:background="@color/colorPrimary">
 
     <com.jgm90.cloudmusic.widgets.GlideImageView
         android:id="@+id/album_art"
@@ -35,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textAppearance="?android:attr/textAppearanceMedium"
-            android:textColor="?android:attr/textColorPrimary"/>
+            android:textColor="#fefefe"/>
 
         <TextView
             android:id="@+id/artist"
@@ -44,7 +45,8 @@
             android:maxLines="1"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="?android:attr/textAppearanceSmall"/>
+            android:textAppearance="?android:attr/textAppearanceSmall"
+            android:textColor="@color/subtitle"/>
 
         <TextView
             android:id="@+id/extra_info"
@@ -68,7 +70,6 @@
         android:layout_alignParentEnd="true"
         android:background="?selectableItemBackgroundBorderless"
         android:src="@drawable/ic_pause"
-        android:tint="@color/colorAccent"
         android:layout_marginRight="8dp"
         android:layout_marginEnd="8dp"/>
 

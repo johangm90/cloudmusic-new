@@ -32,7 +32,7 @@
     <string name="error_server">Cannot connect to server. Please, check your Internet connectivity.</string>
 
     <!-- Search messages -->
-    <string name="search_message">Search Cloud Music\n Find your favorite video</string>
+    <string name="search_message">Search Cloud Music\n Find your favorite song</string>
 
     <!-- Playlist messages -->
     <string name="no_playlists">No playlists found</string>
@@ -45,9 +45,7 @@
     </plurals>
 
     <string name="changelog"><![CDATA[
-        <b>[NEW]</b> Delete playlist item<br/>
-        <b>[NEW]</b> Translations<br/>
-        <b>[FIX]</b> Rotation crash<br/>
+        <b>[NEW]</b> Initial release<br/>
     ]]></string>
     <string name="title_activity_playlist_detail">Playlist</string>
 </resources>

@@ -29,14 +29,9 @@
     <string name="action_add_playlist">Add playlist</string>
 
     <string name="changelog"><![CDATA[
-        <b>[NEW]</b> App icon<br/>
-        <b>[NEW]</b> App changelog dialog<br/>
-        <b>[NEW]</b> App update checker<br/>
-        <b>[NEW]</b> Playback control with headset<br/>
-        <b>[FIX]</b> Playback pause when headset is unplugged<br/>
+        <b>[NEW]</b> Lanzamiento inicial<br/>
     ]]></string>
-    <string name="search_message">Busqueda Cloud Music\n Busca tu video favorito</string>
-    <string name="title_activity_playlist_detail"></string>
+    <string name="search_message">Busqueda Cloud Music\n Busca tu canción favorita</string>
     <string name="search">Buscar</string>
     <string name="playlists">Playlists</string>
     <string name="edit">Editar</string>
