@@ -11,7 +11,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.afollestad.materialdialogs.DialogAction;
@@ -71,8 +70,6 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> {
         public TextView lbl_subtitle;
         @BindView(R.id.btn_menu)
         public ImageView btn_menu;
-        private MaterialDialog dialog, loader;
-        private LinearLayout dialogLayout;
 
         public ViewHolder(View itemView) {
             super(itemView);

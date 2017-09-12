@@ -37,7 +37,8 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <activity android:name="com.jgm90.cloudmusic.activities.NowPlayingActivity"/>
+        <activity
+            android:name="com.jgm90.cloudmusic.activities.NowPlayingActivity"/>
         <activity
             android:name="com.jgm90.cloudmusic.activities.PlaylistDetailActivity"
             android:label="@string/title_activity_playlist_detail"

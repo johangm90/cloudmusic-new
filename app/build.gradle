@@ -36,9 +36,6 @@ dependencies {
     compile "com.android.support:recyclerview-v7:${slv}"
     compile "com.android.support:palette-v7:${slv}"
     compile "com.android.support:percent:${slv}"
-    compile('com.github.evgenyneu:js-evaluator-for-android:v1.0.7') {
-        exclude module: 'appcompat-v7'
-    }
     compile "frankiesardo:icepick:${ipv}"
     provided "frankiesardo:icepick-processor:${ipv}"
     compile 'com.minimize.library:seekbar-compat:0.2.5'

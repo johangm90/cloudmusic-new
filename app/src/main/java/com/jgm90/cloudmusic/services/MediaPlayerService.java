@@ -28,7 +28,6 @@ import android.telephony.PhoneStateListener;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.util.Log;
-import android.util.SparseArray;
 import android.view.KeyEvent;
 
 import com.bumptech.glide.Glide;
@@ -39,9 +38,6 @@ import com.jgm90.cloudmusic.activities.NowPlayingActivity;
 import com.jgm90.cloudmusic.events.IsPlayingEvent;
 import com.jgm90.cloudmusic.events.OnSourceChangeEvent;
 import com.jgm90.cloudmusic.events.PlayPauseEvent;
-import com.jgm90.cloudmusic.extractor.VideoMeta;
-import com.jgm90.cloudmusic.extractor.YouTubeExtractor;
-import com.jgm90.cloudmusic.extractor.YtFile;
 import com.jgm90.cloudmusic.models.SongModel;
 import com.jgm90.cloudmusic.utils.PlaybackStatus;
 import com.jgm90.cloudmusic.utils.SharedUtils;
@@ -50,7 +46,6 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
-import java.io.IOException;
 import java.util.List;
 
 import retrofit2.Call;

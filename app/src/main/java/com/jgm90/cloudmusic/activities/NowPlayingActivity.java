@@ -11,6 +11,7 @@ import android.os.IBinder;
 import android.support.design.widget.CoordinatorLayout;
 import android.support.design.widget.FloatingActionButton;
 import android.support.v4.content.ContextCompat;
+import android.support.v4.view.GestureDetectorCompat;
 import android.support.v7.app.ActionBar;
 import android.support.v7.graphics.Palette;
 import android.support.v7.widget.Toolbar;
@@ -18,6 +19,7 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.animation.Animation;
@@ -34,6 +36,7 @@ import com.jgm90.cloudmusic.events.IsPlayingEvent;
 import com.jgm90.cloudmusic.events.OnSourceChangeEvent;
 import com.jgm90.cloudmusic.events.PlayPauseEvent;
 import com.jgm90.cloudmusic.interfaces.RestInterface;
+import com.jgm90.cloudmusic.listeners.GestureListener;
 import com.jgm90.cloudmusic.models.LyricModel;
 import com.jgm90.cloudmusic.models.SongModel;
 import com.jgm90.cloudmusic.services.MediaPlayerService;
@@ -115,6 +118,12 @@ public class NowPlayingActivity extends BaseActivity {
             progress_handler.postDelayed(mUpdateProgress, 50);
         }
     };
+    private int song_index;
+    private SongModel song;
+    private PlayPauseDrawable playPauseDrawable = new PlayPauseDrawable();
+    private LyricModel lyricModel;
+    private List<LyricLine> lyrics;
+    private int current_line;
     public Runnable mUpdateLyrics = new Runnable() {
         @Override
         public void run() {
@@ -148,12 +157,6 @@ public class NowPlayingActivity extends BaseActivity {
             lyrics_handler.postDelayed(mUpdateLyrics, 50);
         }
     };
-    private int song_index;
-    private SongModel song;
-    private PlayPauseDrawable playPauseDrawable = new PlayPauseDrawable();
-    private LyricModel lyricModel;
-    private List<LyricLine> lyrics;
-    private int current_line;
     private Handler main_handler, progress_handler, lyrics_handler;
     //Binding this Client to the AudioPlayer Service
     private ServiceConnection serviceConnection = new ServiceConnection() {
@@ -178,12 +181,15 @@ public class NowPlayingActivity extends BaseActivity {
         }
     };
 
+    private GestureDetectorCompat detector;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_now_playing);
         setupToolbar();
         ButterKnife.bind(this);
+        detector = new GestureDetectorCompat(this, new GestureListener(this, header_view));
         Bundle extras = getIntent().getExtras();
         main_handler = new Handler();
         progress_handler = new Handler();
@@ -429,38 +435,6 @@ public class NowPlayingActivity extends BaseActivity {
             playPauseDrawable.transformToPause(false);
             //else playPauseDrawable.transformToPlay(false);
         }
-        if (next != null) {
-            next.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    main_handler.postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            player_service.skipToNext();
-                            song_index = player_service.current_index();
-                            main_handler.postDelayed(loadInfo, 10);
-                        }
-                    }, 200);
-
-                }
-            });
-        }
-        if (previous != null) {
-            previous.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View view) {
-                    main_handler.postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            player_service.skipToPrevious();
-                            song_index = player_service.current_index();
-                            main_handler.postDelayed(loadInfo, 10);
-                        }
-                    }, 200);
-
-                }
-            });
-        }
         if (songduration != null && getApplicationContext() != null) {
             if (player_service != null && player_service.isPlaying()) {
                 songduration.setText(SharedUtils.makeShortTimeString(getApplicationContext(), player_service.duration() / 1000));
@@ -476,6 +450,30 @@ public class NowPlayingActivity extends BaseActivity {
             progress_handler.postDelayed(mUpdateProgress, 10);
         }
         setSeekBarListener();
+    }
+
+    @OnClick(R.id.previous)
+    public void skipToPrevious() {
+        main_handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                player_service.skipToPrevious();
+                song_index = player_service.current_index();
+                main_handler.postDelayed(loadInfo, 10);
+            }
+        }, 200);
+    }
+
+    @OnClick(R.id.next)
+    public void skipToNext() {
+        main_handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                player_service.skipToNext();
+                song_index = player_service.current_index();
+                main_handler.postDelayed(loadInfo, 10);
+            }
+        }, 200);
     }
 
     private void setSeekBarListener() {
@@ -521,6 +519,12 @@ public class NowPlayingActivity extends BaseActivity {
     }
 
     @Override
+    public boolean onTouchEvent(MotionEvent event){
+        this.detector.onTouchEvent(event);
+        return super.onTouchEvent(event);
+    }
+
+    @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         return super.onCreateOptionsMenu(menu);
     }
@@ -528,7 +532,7 @@ public class NowPlayingActivity extends BaseActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == android.R.id.home) {
-            onBackPressed();
+            supportFinishAfterTransition();
             return true;
         }
         return super.onOptionsItemSelected(item);
