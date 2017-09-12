@@ -51,6 +51,30 @@ public class SharedUtils {
         return preferences.getString("VERSION", "0");
     }
 
+    public static void setRepeatMode(Context context, int mode) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.putInt("MODE", mode);
+        editor.apply();
+    }
+
+    public static int getRepeatMode(Context context) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        return preferences.getInt("MODE", 0);
+    }
+
+    public static void setShuffle(Context context, boolean suffle) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.putBoolean("SHUFFLE", suffle);
+        editor.apply();
+    }
+
+    public static boolean getShuffle(Context context) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        return preferences.getBoolean("SHUFFLE", false);
+    }
+
     public static void showMessage(VulgryMessageView messageView, int pic, int msg) {
         messageView.setDrawable(pic);
         messageView.setText(msg);

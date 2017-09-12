@@ -47,6 +47,7 @@ import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.List;
+import java.util.Random;
 
 import retrofit2.Call;
 
@@ -367,23 +368,41 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
 
     @Override
     public void onCompletion(MediaPlayer mp) {
-        //Invoked when playback of a media source has completed.
-        /*stopMedia();
-
-        removeNotification();
-        //stop the service
-        stopSelf();*/
-        //new stuff
         if (audioIndex == audioList.size() - 1) {
             //if last in playlist
-            audioIndex = 0;
-            activeAudio = audioList.get(audioIndex);
+            if (SharedUtils.getRepeatMode(this) == 1) {
+                mediaPlayer.setLooping(false);
+                audioIndex = 0;
+                activeAudio = audioList.get(audioIndex);
+            } else if (SharedUtils.getRepeatMode(this) == 2) {
+                mediaPlayer.setLooping(true);
+                mediaPlayer.start();
+                return;
+            } else {
+                mediaPlayer.stop();
+                setMediaPlaybackState(PlaybackStateCompat.STATE_PAUSED);
+                buildNotification(PlaybackStatus.PAUSED);
+                EventBus.getDefault().postSticky(new IsPlayingEvent(mediaPlayer.isPlaying()));
+                return;
+            }
         } else {
             //get next in playlist
-            activeAudio = audioList.get(++audioIndex);
+            if (SharedUtils.getRepeatMode(this) != 2) {
+                mediaPlayer.setLooping(false);
+                activeAudio = audioList.get(++audioIndex);
+            } else {
+                mediaPlayer.setLooping(true);
+                activeAudio = audioList.get(audioIndex);
+                mediaPlayer.start();
+                return;
+            }
         }
         //Update stored index
         //new StorageUtil(getApplicationContext()).storeAudioIndex(audioIndex);
+        if (SharedUtils.getShuffle(this)) {
+            Random random = new Random();
+            audioIndex = random.nextInt((audioList.size() - 1) + 1);
+        }
         stopMedia();
         //reset mediaPlayer
         mediaPlayer.reset();
@@ -391,6 +410,12 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
         //updateMetaData();
         buildNotification(PlaybackStatus.PLAYING);
         //EventBus.getDefault().postSticky(new OnSourceChangeEvent("Event from service"));
+    }
+
+    public void setLoop(boolean loop) {
+        if (mediaPlayer != null) {
+            mediaPlayer.setLooping(loop);
+        }
     }
 
     @Override
@@ -618,6 +643,10 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
             //get next in playlist
             activeAudio = audioList.get(++audioIndex);
         }
+        if (SharedUtils.getShuffle(this)) {
+            Random random = new Random();
+            audioIndex = random.nextInt((audioList.size() - 1) + 1);
+        }
         //Update stored index
         //new StorageUtil(getApplicationContext()).storeAudioIndex(audioIndex);
         stopMedia();
@@ -637,6 +666,10 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
         } else {
             //get previous in playlist
             activeAudio = audioList.get(--audioIndex);
+        }
+        if (SharedUtils.getShuffle(this)) {
+            Random random = new Random();
+            audioIndex = random.nextInt((audioList.size() - 1) + 1);
         }
         //Update stored index
         //new StorageUtil(getApplicationContext()).storeAudioIndex(audioIndex);

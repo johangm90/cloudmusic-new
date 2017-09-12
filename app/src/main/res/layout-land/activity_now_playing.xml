@@ -145,7 +145,8 @@
                 android:layout_gravity="center"
                 android:layout_marginTop="16dp"
                 app:progressColor="#fff"
-                app:thumbColor="#fff"/>
+                app:thumbColor="#fff"
+                app:progressBackgroundColor="@color/subtitle"/>
 
             <RelativeLayout
                 android:layout_width="match_parent"

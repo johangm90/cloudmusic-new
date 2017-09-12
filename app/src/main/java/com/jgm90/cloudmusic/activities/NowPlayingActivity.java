@@ -8,6 +8,10 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
+import android.support.animation.DynamicAnimation;
+import android.support.animation.FlingAnimation;
+import android.support.animation.SpringAnimation;
+import android.support.animation.SpringForce;
 import android.support.design.widget.CoordinatorLayout;
 import android.support.design.widget.FloatingActionButton;
 import android.support.v4.content.ContextCompat;
@@ -36,7 +40,7 @@ import com.jgm90.cloudmusic.events.IsPlayingEvent;
 import com.jgm90.cloudmusic.events.OnSourceChangeEvent;
 import com.jgm90.cloudmusic.events.PlayPauseEvent;
 import com.jgm90.cloudmusic.interfaces.RestInterface;
-import com.jgm90.cloudmusic.listeners.GestureListener;
+import com.jgm90.cloudmusic.listeners.SwipeTouchListener;
 import com.jgm90.cloudmusic.models.LyricModel;
 import com.jgm90.cloudmusic.models.SongModel;
 import com.jgm90.cloudmusic.services.MediaPlayerService;
@@ -181,15 +185,25 @@ public class NowPlayingActivity extends BaseActivity {
         }
     };
 
-    private GestureDetectorCompat detector;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_now_playing);
         setupToolbar();
         ButterKnife.bind(this);
-        detector = new GestureDetectorCompat(this, new GestureListener(this, header_view));
+        albumart.setOnTouchListener(new SwipeTouchListener(this) {
+            @Override
+            public void onSwipeRight(float velocity) {
+                skipToPrevious();
+                anim_swipe(albumart, velocity);
+            }
+
+            @Override
+            public void onSwipeLeft(float velocity) {
+                skipToNext();
+                anim_swipe(albumart, velocity);
+            }
+        });
         Bundle extras = getIntent().getExtras();
         main_handler = new Handler();
         progress_handler = new Handler();
@@ -240,6 +254,7 @@ public class NowPlayingActivity extends BaseActivity {
         }
         EventBus.getDefault().removeStickyEvent(OnSourceChangeEvent.class);
         EventBus.getDefault().register(this);
+        init();
     }
 
     public void setupToolbar() {
@@ -255,11 +270,44 @@ public class NowPlayingActivity extends BaseActivity {
         }
     }
 
+    public void init() {
+        if (SharedUtils.getShuffle(this)) {
+            shuffle.setAlpha(1f);
+        } else {
+            shuffle.setAlpha(0.4f);
+        }
+        switch (SharedUtils.getRepeatMode(this)) {
+            case 0:
+                repeat.setImageResource(R.drawable.ic_repeat_black_24dp);
+                repeat.setAlpha(0.4f);
+                break;
+            case 1:
+                repeat.setImageResource(R.drawable.ic_repeat_black_24dp);
+                repeat.setAlpha(1f);
+                break;
+            case 2:
+                repeat.setImageResource(R.drawable.ic_repeat_one_black_24dp);
+                repeat.setAlpha(1f);
+                break;
+        }
+    }
+
     private void anim_lbl() {
         Animation a = android.view.animation.AnimationUtils.loadAnimation(this, R.anim.slide_up);
         a.reset();
         lbl_current_line.clearAnimation();
         lbl_current_line.startAnimation(a);
+    }
+
+    private void anim_swipe(View view, float velocity) {
+        SpringAnimation animation = new SpringAnimation(view, DynamicAnimation.X);
+        SpringForce force = new SpringForce();
+        force.setFinalPosition(view.getX());
+        force.setDampingRatio(SpringForce.DAMPING_RATIO_LOW_BOUNCY);
+        force.setStiffness(SpringForce.STIFFNESS_LOW);
+        animation.setSpring(force);
+        animation.setStartVelocity(velocity);
+        animation.start();
     }
 
     @OnClick(R.id.playpausefloating)
@@ -476,6 +524,41 @@ public class NowPlayingActivity extends BaseActivity {
         }, 200);
     }
 
+    @OnClick(R.id.shuffle)
+    public void setShuffle() {
+        if (SharedUtils.getShuffle(this)) {
+            shuffle.setAlpha(0.4f);
+            SharedUtils.setShuffle(this, false);
+        } else {
+            shuffle.setAlpha(1f);
+            SharedUtils.setShuffle(this, true);
+        }
+    }
+
+    @OnClick(R.id.repeat)
+    public void setRepeatMode() {
+        switch (SharedUtils.getRepeatMode(this)) {
+            case 0:
+                repeat.setImageResource(R.drawable.ic_repeat_black_24dp);
+                repeat.setAlpha(1f);
+                SharedUtils.setRepeatMode(this, 1);
+                player_service.setLoop(false);
+                break;
+            case 1:
+                repeat.setImageResource(R.drawable.ic_repeat_one_black_24dp);
+                repeat.setAlpha(1f);
+                SharedUtils.setRepeatMode(this, 2);
+                player_service.setLoop(true);
+                break;
+            case 2:
+                repeat.setImageResource(R.drawable.ic_repeat_black_24dp);
+                repeat.setAlpha(0.4f);
+                SharedUtils.setRepeatMode(this, 0);
+                player_service.setLoop(false);
+                break;
+        }
+    }
+
     private void setSeekBarListener() {
         if (mProgress != null)
             mProgress.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -516,12 +599,6 @@ public class NowPlayingActivity extends BaseActivity {
             Intent broadcastIntent = new Intent(Broadcast_PLAY_NEW_AUDIO);
             sendBroadcast(broadcastIntent);
         }
-    }
-
-    @Override
-    public boolean onTouchEvent(MotionEvent event){
-        this.detector.onTouchEvent(event);
-        return super.onTouchEvent(event);
     }
 
     @Override
