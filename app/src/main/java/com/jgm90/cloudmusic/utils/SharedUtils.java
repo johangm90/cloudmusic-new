@@ -12,6 +12,7 @@ import com.jgm90.cloudmusic.widgets.VulgryMessageView;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
 public class SharedUtils {
 
@@ -81,8 +82,8 @@ public class SharedUtils {
         messageView.setVisibility(View.VISIBLE);
     }
 
-    public static String getDate() {
-        DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
+    public static String getDateTime() {
+        DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
         Date date = new Date();
         return dateFormat.format(date);
     }

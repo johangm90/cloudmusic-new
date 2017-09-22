@@ -3,7 +3,6 @@ package com.jgm90.cloudmusic.models;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import com.google.gson.annotations.SerializedName;
 import com.jgm90.cloudmusic.interfaces.DataColumn;
 
 import java.util.ArrayList;
@@ -11,6 +10,15 @@ import java.util.List;
 
 public class SongModel implements Parcelable {
 
+    public static final Creator<SongModel> CREATOR = new Creator<SongModel>() {
+        public SongModel createFromParcel(Parcel in) {
+            return new SongModel(in);
+        }
+
+        public SongModel[] newArray(int size) {
+            return new SongModel[size];
+        }
+    };
     @DataColumn
     private String id;
     @DataColumn
@@ -65,58 +73,6 @@ public class SongModel implements Parcelable {
         this.playlist_id = playlist_id;
     }
 
-    public String getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public List<String> getArtist() {
-        return artist;
-    }
-
-    public String getAlbum() {
-        return album;
-    }
-
-    public String getPic_id() {
-        return pic_id;
-    }
-
-    public String getUrl_id() {
-        return url_id;
-    }
-
-    public String getLyric_id() {
-        return lyric_id;
-    }
-
-    public String getSource() {
-        return source;
-    }
-
-    public String getLocal_file() {
-        return local_file;
-    }
-
-    public String getLocal_thumbnail() {
-        return local_thumbnail;
-    }
-
-    public int getPosition() {
-        return position;
-    }
-
-    public String getPosition_date() {
-        return position_date;
-    }
-
-    public int getPlaylist_id() {
-        return playlist_id;
-    }
-
     public SongModel(Parcel in) {
         id = in.readString();
         name = in.readString();
@@ -132,6 +88,110 @@ public class SongModel implements Parcelable {
         position = in.readInt();
         position_date = in.readString();
         playlist_id = in.readInt();
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public List<String> getArtist() {
+        return artist;
+    }
+
+    public void setArtist(List<String> artist) {
+        this.artist = artist;
+    }
+
+    public String getAlbum() {
+        return album;
+    }
+
+    public void setAlbum(String album) {
+        this.album = album;
+    }
+
+    public String getPic_id() {
+        return pic_id;
+    }
+
+    public void setPic_id(String pic_id) {
+        this.pic_id = pic_id;
+    }
+
+    public String getUrl_id() {
+        return url_id;
+    }
+
+    public void setUrl_id(String url_id) {
+        this.url_id = url_id;
+    }
+
+    public String getLyric_id() {
+        return lyric_id;
+    }
+
+    public void setLyric_id(String lyric_id) {
+        this.lyric_id = lyric_id;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public String getLocal_file() {
+        return local_file;
+    }
+
+    public void setLocal_file(String local_file) {
+        this.local_file = local_file;
+    }
+
+    public String getLocal_thumbnail() {
+        return local_thumbnail;
+    }
+
+    public void setLocal_thumbnail(String local_thumbnail) {
+        this.local_thumbnail = local_thumbnail;
+    }
+
+    public int getPosition() {
+        return position;
+    }
+
+    public void setPosition(int position) {
+        this.position = position;
+    }
+
+    public String getPosition_date() {
+        return position_date;
+    }
+
+    public void setPosition_date(String position_date) {
+        this.position_date = position_date;
+    }
+
+    public int getPlaylist_id() {
+        return playlist_id;
+    }
+
+    public void setPlaylist_id(int playlist_id) {
+        this.playlist_id = playlist_id;
     }
 
     @Override
@@ -155,14 +215,4 @@ public class SongModel implements Parcelable {
         dest.writeString(position_date);
         dest.writeInt(playlist_id);
     }
-
-    public static final Creator<SongModel> CREATOR = new Creator<SongModel>() {
-        public SongModel createFromParcel(Parcel in) {
-            return new SongModel(in);
-        }
-
-        public SongModel[] newArray(int size) {
-            return new SongModel[size];
-        }
-    };
 }

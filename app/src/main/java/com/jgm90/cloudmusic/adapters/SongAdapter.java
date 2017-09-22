@@ -2,10 +2,12 @@ package com.jgm90.cloudmusic.adapters;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.support.annotation.NonNull;
 import android.support.v7.widget.PopupMenu;
 import android.support.v7.widget.RecyclerView;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.View;
@@ -20,30 +22,37 @@ import com.jgm90.cloudmusic.activities.NowPlayingActivity;
 import com.jgm90.cloudmusic.data.SongData;
 import com.jgm90.cloudmusic.events.DownloadEvent;
 import com.jgm90.cloudmusic.interfaces.DialogCaller;
+import com.jgm90.cloudmusic.interfaces.ItemTouchHelperAdapter;
+import com.jgm90.cloudmusic.interfaces.ItemTouchHelperViewHolder;
+import com.jgm90.cloudmusic.interfaces.OnStartDragListener;
 import com.jgm90.cloudmusic.models.SongModel;
 import com.jgm90.cloudmusic.utils.SharedUtils;
 
 import org.greenrobot.eventbus.EventBus;
 
+import java.util.Collections;
 import java.util.List;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
 
-public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> {
+public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> implements ItemTouchHelperAdapter {
 
     private List<SongModel> model;
     private LayoutInflater inflater;
     private Context context;
     private SongData dao;
     private DialogCaller dialog_listener;
+    private SongModel selectedItem;
+    private final OnStartDragListener dragListener;
 
-    public SongAdapter(List<SongModel> model, Context context, DialogCaller listener) {
+    public SongAdapter(List<SongModel> model, Context context, DialogCaller listener, OnStartDragListener dragListener) {
         inflater = LayoutInflater.from(context);
         this.model = model;
         this.context = context;
         this.dao = new SongData(context);
         this.dialog_listener = listener;
+        this.dragListener = dragListener;
     }
 
     @Override
@@ -58,11 +67,31 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> {
     }
 
     @Override
+    public boolean onItemMove(int fromPosition, int toPosition) {
+        Collections.swap(model, fromPosition, toPosition);
+        notifyItemMoved(fromPosition, toPosition);
+        if (selectedItem != null) {
+            selectedItem.setPosition(toPosition+1);
+            selectedItem.setPosition_date(SharedUtils.getDateTime());
+            Log.d("Item", "Position: " + String.valueOf(selectedItem.getPosition()));
+            Log.d("Item", "Position DateTime: " + String.valueOf(selectedItem.getPosition_date()));
+            dao.update(selectedItem);
+        }
+        return true;
+    }
+
+    @Override
+    public void onItemDismiss(int position) {
+        model.remove(position);
+        notifyItemRemoved(position);
+    }
+
+    @Override
     public int getItemCount() {
         return model.size();
     }
 
-    class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener, View.OnLongClickListener, ItemTouchHelperViewHolder {
 
         @BindView(R.id.lbl_title)
         public TextView lbl_title;
@@ -117,6 +146,12 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> {
             }
         }
 
+        @Override
+        public boolean onLongClick(View view) {
+            dragListener.onDrag(this);
+            return true;
+        }
+
         public void delete(final SongModel obj) {
             new MaterialDialog.Builder(context)
                     .title("Eliminar")
@@ -132,6 +167,17 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> {
                     })
                     .negativeText("NO")
                     .show();
+        }
+
+        @Override
+        public void onItemSelected() {
+            selectedItem = model.get(getAdapterPosition());
+            itemView.setBackgroundColor(Color.LTGRAY);
+        }
+
+        @Override
+        public void onItemClear() {
+            itemView.setBackgroundColor(0);
         }
     }
 }

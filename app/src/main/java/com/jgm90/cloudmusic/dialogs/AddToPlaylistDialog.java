@@ -18,7 +18,6 @@ import com.jgm90.cloudmusic.interfaces.DialogCaller;
 import com.jgm90.cloudmusic.interfaces.ListCaller;
 import com.jgm90.cloudmusic.models.PlaylistModel;
 import com.jgm90.cloudmusic.models.SongModel;
-import com.jgm90.cloudmusic.models.VideoModel;
 import com.jgm90.cloudmusic.utils.Divider;
 import com.jgm90.cloudmusic.utils.SharedUtils;
 
@@ -106,8 +105,8 @@ public class AddToPlaylistDialog implements ListCaller, DialogCaller {
                 search_obj.getSource(),
                 "",
                 "",
-                dao.getPosition(),
-                SharedUtils.getDate(),
+                dao.getNextPosition(),
+                SharedUtils.getDateTime(),
                 itemId
         );
         dao.insert(song_obj);

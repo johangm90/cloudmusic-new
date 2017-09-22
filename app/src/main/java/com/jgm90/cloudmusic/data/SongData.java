@@ -89,7 +89,7 @@ public class SongData extends BaseData implements DataTable<SongModel> {
 
     public List<SongModel> getAllFilter(String filter) {
         List<SongModel> list = new ArrayList<>();
-        String query = "SELECT * FROM " + SongsTable.TABLE_NAME + " WHERE " + filter;
+        String query = "SELECT * FROM " + SongsTable.TABLE_NAME + " WHERE " + filter + " ORDER BY position, position_date";
         Cursor c = db.rawQuery(query, null);
         try {
             if (c.moveToFirst()) {
@@ -168,8 +168,8 @@ public class SongData extends BaseData implements DataTable<SongModel> {
         }
     }
 
-    public int getPosition() {
-        int pos = 1;
+    public int getNextPosition() {
+        int pos = 0;
         String query = "SELECT MAX(position) AS position FROM " + SongsTable.TABLE_NAME;
         Cursor c = db.rawQuery(query, null);
         try {
@@ -181,6 +181,6 @@ public class SongData extends BaseData implements DataTable<SongModel> {
         } finally {
             c.close();
         }
-        return pos;
+        return pos+1;
     }
 }

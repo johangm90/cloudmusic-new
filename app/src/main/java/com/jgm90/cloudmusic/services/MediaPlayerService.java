@@ -646,6 +646,7 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
         if (SharedUtils.getShuffle(this)) {
             Random random = new Random();
             audioIndex = random.nextInt((audioList.size() - 1) + 1);
+            activeAudio = audioList.get(audioIndex);
         }
         //Update stored index
         //new StorageUtil(getApplicationContext()).storeAudioIndex(audioIndex);
@@ -670,6 +671,7 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
         if (SharedUtils.getShuffle(this)) {
             Random random = new Random();
             audioIndex = random.nextInt((audioList.size() - 1) + 1);
+            activeAudio = audioList.get(audioIndex);
         }
         //Update stored index
         //new StorageUtil(getApplicationContext()).storeAudioIndex(audioIndex);
