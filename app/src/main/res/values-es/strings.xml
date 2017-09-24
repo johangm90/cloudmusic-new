@@ -1,5 +1,4 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="app_name">Vulgry</string>
 
     <string name="navigation_drawer_open">Open navigation drawer</string>
     <string name="navigation_drawer_close">Close navigation drawer</string>
@@ -15,9 +14,6 @@
         <a href=\'https://google.com/+johanguerreros\'>Google+</a>&nbsp;&nbsp;
         <a href=\'https://github.com/johangm90\'>GitHub</a>
     ]]></string>
-
-    <string name="durationformatshort" translatable="false"><xliff:g id="format">%2$d:%3$02d</xliff:g></string>
-    <string name="durationformatlong" translatable="false"><xliff:g id="format">%1$d:%2$02d:%3$02d</xliff:g></string>
 
     <!-- Error messages -->
     <string name="error_offline">You are offline\nPlease connect to internet and tap here to try again</string>
@@ -38,4 +34,5 @@
     <string name="delete">Eliminar</string>
     <string name="download">Descargar</string>
     <string name="no_songs">No hay canciones</string>
+    <string name="title_activity_playlist_detail">Playlist</string>
 </resources>
