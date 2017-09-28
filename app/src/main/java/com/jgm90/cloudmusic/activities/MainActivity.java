@@ -5,6 +5,7 @@ import android.annotation.TargetApi;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -189,6 +190,8 @@ public class MainActivity extends BaseActivity
 
     @Override
     public boolean onNavigationItemSelected(MenuItem item) {
+        int unicode = 0x2764;
+        String emoji = getEmojiByUnicode(unicode);
         int id = item.getItemId();
         if (id == R.id.nav_buscar) {
             showSearchFragment();
@@ -198,13 +201,17 @@ public class MainActivity extends BaseActivity
             new MaterialDialog.Builder(this)
                     .title(R.string.about)
                     .positiveText("Cerrar")
-                    .content(Html.fromHtml(getString(R.string.about_body)))
+                    .content(Html.fromHtml("<b>Cloud Music</b>, made with "+ emoji +" by <br/><b>Johan</b> to <b>Yessy</b>."))
                     .contentLineSpacing(1.6f)
                     .show();
         }
         DrawerLayout drawer = (DrawerLayout) findViewById(R.id.drawer_layout);
         drawer.closeDrawer(GravityCompat.START);
         return true;
+    }
+
+    public String getEmojiByUnicode(int unicode){
+        return new String(Character.toChars(unicode));
     }
 
     private void showSearchFragment() {
