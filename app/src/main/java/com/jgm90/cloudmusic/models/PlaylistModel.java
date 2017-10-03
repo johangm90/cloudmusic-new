@@ -47,20 +47,32 @@ public class PlaylistModel implements Parcelable {
         return playlist_id;
     }
 
+    public void setPlaylist_id(int playlist_id) {
+        this.playlist_id = playlist_id;
+    }
+
     public String getName() {
         return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public int getSong_count() {
         return song_count;
     }
 
+    public void setSong_count(int song_count) {
+        this.song_count = song_count;
+    }
+
     public int getOffline() {
         return offline;
     }
 
-    public void setPlaylist_id(int playlist_id) {
-        this.playlist_id = playlist_id;
+    public void setOffline(int offline) {
+        this.offline = offline;
     }
 
     @Override

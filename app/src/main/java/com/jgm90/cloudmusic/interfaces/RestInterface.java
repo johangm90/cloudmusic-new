@@ -22,6 +22,6 @@ public interface RestInterface {
     @GET("lyric/{id}")
     Call<LyricModel> getLyrics(@Path("id") String id);
 
-    @GET("update/{version}")
-    Call<UpdateModel> checkUpdate(@Query("version") String version);
+    @GET("update")
+    Call<UpdateModel> checkUpdate();
 }

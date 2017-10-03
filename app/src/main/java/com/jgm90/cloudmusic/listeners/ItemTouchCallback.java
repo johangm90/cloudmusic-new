@@ -1,4 +1,4 @@
-package com.jgm90.cloudmusic.interfaces;
+package com.jgm90.cloudmusic.listeners;
 
 import android.graphics.Canvas;
 import android.support.v7.widget.GridLayoutManager;
@@ -6,6 +6,7 @@ import android.support.v7.widget.RecyclerView;
 import android.support.v7.widget.helper.ItemTouchHelper;
 
 import com.jgm90.cloudmusic.adapters.SongAdapter;
+import com.jgm90.cloudmusic.interfaces.ItemTouchHelperViewHolder;
 
 public class ItemTouchCallback extends ItemTouchHelper.Callback {
 

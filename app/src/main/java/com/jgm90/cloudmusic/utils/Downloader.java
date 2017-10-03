@@ -9,12 +9,16 @@ import android.widget.Toast;
 
 public class Downloader {
 
+    private String destination;
+    private int visibility;
     private String url;
     private String name;
     private String filename;
     private Context context;
 
-    public void download(String link, String name, String filename, Context context) {
+    public void download(String destination, int visibility, String link, String name, String filename, Context context) {
+        this.destination = destination;
+        this.visibility = visibility;
         this.url = link;
         this.name = name;
         this.filename = filename;
@@ -30,8 +34,8 @@ public class Downloader {
             request.setDescription("Cloud Music");
             request.setTitle(name);
             request.allowScanningByMediaScanner();
-            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
-            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(destination, filename);
+            request.setNotificationVisibility(visibility);
             DownloadManager manager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
             manager.enqueue(request);
         } catch (Exception e) {

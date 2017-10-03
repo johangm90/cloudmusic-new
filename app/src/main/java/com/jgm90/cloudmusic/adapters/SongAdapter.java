@@ -1,8 +1,10 @@
 package com.jgm90.cloudmusic.adapters;
 
+import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.os.Environment;
 import android.support.annotation.NonNull;
 import android.support.v7.widget.PopupMenu;
 import android.support.v7.widget.RecyclerView;
@@ -128,7 +130,7 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> im
                         filename = filename.replaceAll("\\\\|>|<|\"|\\||\\*|\\?|%|:|#|/", "");
                         switch (item.getItemId()) {
                             case R.id.playlist_item_descargar:
-                                EventBus.getDefault().postSticky(new DownloadEvent(url, song.getName(), filename));
+                                EventBus.getDefault().postSticky(new DownloadEvent(Environment.DIRECTORY_DOWNLOADS, DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED, url, song.getName(), filename));
                                 return true;
                             case R.id.playlist_item_eliminar:
                                 delete(video);

@@ -46,6 +46,7 @@ import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
 
+import java.io.File;
 import java.util.List;
 import java.util.Random;
 
@@ -528,7 +529,17 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
             try {
                 currentIndex = -1;
                 // Set the data source to the mediaFile location
-                String source = SharedUtils.server + "play/" + activeAudio.getId() + "/" + "320";
+                String source;
+                if (!TextUtils.isEmpty(activeAudio.getLocal_file())) {
+                    File song = new File(activeAudio.getLocal_file());
+                    if(song.exists()) {
+                       source = activeAudio.getLocal_file();
+                    } else {
+                        source = SharedUtils.server + "play/" + activeAudio.getId() + "/" + "320";
+                    }
+                } else {
+                    source = SharedUtils.server + "play/" + activeAudio.getId() + "/" + "320";
+                }
                 Log.d("MediaPlayer", source);
                 mediaPlayer.setDataSource(source);
                 mediaPlayer.prepareAsync();

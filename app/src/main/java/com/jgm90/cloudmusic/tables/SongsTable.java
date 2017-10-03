@@ -15,6 +15,7 @@ public class SongsTable {
     public static String COL_SOURCE = "source";
     public static String COL_LOCAL_FILE = "local_file";
     public static String COL_LOCAL_THUMBNAIL = "local_thumbnail";
+    public static String COL_LOCAL_LYRIC = "local_lyric";
     public static String COL_POSITION = "position";
     public static String COL_POSITION_DATE = "position_date";
     public static String COL_PLAYLIST_ID = "playlist_id";
@@ -31,6 +32,7 @@ public class SongsTable {
                 COL_SOURCE + " TEXT," +
                 COL_LOCAL_FILE + " TEXT," +
                 COL_LOCAL_THUMBNAIL + " TEXT," +
+                COL_LOCAL_LYRIC + " TEXT," +
                 COL_POSITION + " TEXT," +
                 COL_POSITION_DATE + " TEXT," +
                 COL_PLAYLIST_ID + " INTEGER);");

@@ -2,6 +2,8 @@ package com.jgm90.cloudmusic.activities;
 
 import android.Manifest;
 import android.annotation.TargetApi;
+import android.app.Activity;
+import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
@@ -61,6 +63,8 @@ public class MainActivity extends BaseActivity
     private PlaylistFragment playlistFragment;
     private PackageInfo packageInfo;
 
+    private boolean permissionsGranted;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         setTheme(R.style.AppTheme_NoActionBar);
@@ -105,7 +109,7 @@ public class MainActivity extends BaseActivity
     public void checkForUpdate() {
         try {
             RestInterface api = RestClient.build(SharedUtils.server);
-            Call<UpdateModel> call = api.checkUpdate("true");
+            Call<UpdateModel> call = api.checkUpdate();
             call.enqueue(new Callback<UpdateModel>() {
                 @Override
                 public void onResponse(Call<UpdateModel> call, Response<UpdateModel> response) {
@@ -242,30 +246,35 @@ public class MainActivity extends BaseActivity
 
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
     public void download(DownloadEvent event) {
-        performDownload(event.url, event.name, event.filename);
+        if (checkPermissions(this)) {
+            Downloader dw = new Downloader();
+            dw.download(event.destination, event.visibility, event.url, event.name, event.filename, MainActivity.this);
+        }
     }
 
-    public void performDownload(final String url, final String name, final String filename) {
+    public boolean checkPermissions(Activity context) {
         Log.i("App", "Attempt to download");
-        Dexter.withActivity(this)
+        Dexter.withActivity(context)
                 .withPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 .withListener(new PermissionListener() {
                     @Override
                     public void onPermissionGranted(PermissionGrantedResponse response) {
-                        Downloader dw = new Downloader();
-                        dw.download(url, name, filename, MainActivity.this);
+                        permissionsGranted = true;
                     }
 
                     @Override
                     public void onPermissionDenied(PermissionDeniedResponse response) {
                         showPermissionDenied(response.isPermanentlyDenied());
+                        permissionsGranted = false;
                     }
 
                     @Override
                     public void onPermissionRationaleShouldBeShown(PermissionRequest permission, PermissionToken token) {
                         showPermissionRationale(token);
+                        permissionsGranted = false;
                     }
                 }).check();
+        return permissionsGranted;
     }
 
     @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR1)

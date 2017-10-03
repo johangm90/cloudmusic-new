@@ -39,6 +39,7 @@ public class SongData extends BaseData implements DataTable<SongModel> {
                         c.getString(c.getColumnIndex(SongsTable.COL_SOURCE)),
                         c.getString(c.getColumnIndex(SongsTable.COL_LOCAL_FILE)),
                         c.getString(c.getColumnIndex(SongsTable.COL_LOCAL_THUMBNAIL)),
+                        c.getString(c.getColumnIndex(SongsTable.COL_LOCAL_LYRIC)),
                         c.getInt(c.getColumnIndex(SongsTable.COL_POSITION)),
                         c.getString(c.getColumnIndex(SongsTable.COL_POSITION_DATE)),
                         c.getInt(c.getColumnIndex(SongsTable.COL_PLAYLIST_ID))
@@ -72,6 +73,7 @@ public class SongData extends BaseData implements DataTable<SongModel> {
                             c.getString(c.getColumnIndex(SongsTable.COL_SOURCE)),
                             c.getString(c.getColumnIndex(SongsTable.COL_LOCAL_FILE)),
                             c.getString(c.getColumnIndex(SongsTable.COL_LOCAL_THUMBNAIL)),
+                            c.getString(c.getColumnIndex(SongsTable.COL_LOCAL_LYRIC)),
                             c.getInt(c.getColumnIndex(SongsTable.COL_POSITION)),
                             c.getString(c.getColumnIndex(SongsTable.COL_POSITION_DATE)),
                             c.getInt(c.getColumnIndex(SongsTable.COL_PLAYLIST_ID))
@@ -106,6 +108,7 @@ public class SongData extends BaseData implements DataTable<SongModel> {
                             c.getString(c.getColumnIndex(SongsTable.COL_SOURCE)),
                             c.getString(c.getColumnIndex(SongsTable.COL_LOCAL_FILE)),
                             c.getString(c.getColumnIndex(SongsTable.COL_LOCAL_THUMBNAIL)),
+                            c.getString(c.getColumnIndex(SongsTable.COL_LOCAL_LYRIC)),
                             c.getInt(c.getColumnIndex(SongsTable.COL_POSITION)),
                             c.getString(c.getColumnIndex(SongsTable.COL_POSITION_DATE)),
                             c.getInt(c.getColumnIndex(SongsTable.COL_PLAYLIST_ID))

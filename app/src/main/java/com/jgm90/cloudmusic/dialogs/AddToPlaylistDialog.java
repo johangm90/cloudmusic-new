@@ -105,6 +105,7 @@ public class AddToPlaylistDialog implements ListCaller, DialogCaller {
                 search_obj.getSource(),
                 "",
                 "",
+                "",
                 dao.getNextPosition(),
                 SharedUtils.getDateTime(),
                 itemId

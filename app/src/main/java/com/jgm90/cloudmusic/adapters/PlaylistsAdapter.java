@@ -120,6 +120,8 @@ public class PlaylistsAdapter extends RecyclerView.Adapter<PlaylistsAdapter.View
                     Intent intent = new Intent(context, PlaylistDetailActivity.class);
                     intent.putExtra("PLAYLIST_ID", playlist.getPlaylist_id());
                     intent.putExtra("PLAYLIST_NAME", playlist.getName());
+                    intent.putExtra("PLAYLIST_COUNT", playlist.getSong_count());
+                    intent.putExtra("PLAYLIST_OFFLINE", playlist.getOffline());
                     context.startActivity(intent);
                 }
                 if (list_listener != null) {

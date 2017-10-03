@@ -9,10 +9,35 @@
     tools:context="com.jgm90.cloudmusic.activities.PlaylistDetailActivity"
     tools:showIn="@layout/activity_playlist_detail">
 
+    <RelativeLayout
+        android:id="@+id/rl_offline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#eee"
+        android:padding="5dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Available offline"
+            android:layout_centerVertical="true"
+            android:layout_toStartOf="@+id/sb_offline"
+            android:textColor="@color/subtitle"/>
+
+        <android.support.v7.widget.SwitchCompat
+            android:id="@+id/sb_offline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"/>
+
+    </RelativeLayout>
+
     <android.support.v7.widget.RecyclerView
         android:id="@+id/rv_playlist"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_below="@+id/rl_offline"
         android:layout_above="@+id/controls_container"/>
 
     <com.jgm90.cloudmusic.widgets.VulgryMessageView

@@ -40,6 +40,8 @@ public class SongModel implements Parcelable {
     @DataColumn
     private String local_thumbnail;
     @DataColumn
+    private String local_lyric;
+    @DataColumn
     private int position;
     @DataColumn
     private String position_date;
@@ -57,7 +59,7 @@ public class SongModel implements Parcelable {
         this.source = source;
     }
 
-    public SongModel(String id, String name, List<String> artist, String album, String pic_id, String url_id, String lyric_id, String source, String local_file, String local_thumbnail, int position, String position_date, int playlist_id) {
+    public SongModel(String id, String name, List<String> artist, String album, String pic_id, String url_id, String lyric_id, String source, String local_file, String local_thumbnail, String local_lyric, int position, String position_date, int playlist_id) {
         this.id = id;
         this.name = name;
         this.artist = artist;
@@ -68,6 +70,7 @@ public class SongModel implements Parcelable {
         this.source = source;
         this.local_file = local_file;
         this.local_thumbnail = local_thumbnail;
+        this.local_lyric = local_lyric;
         this.position = position;
         this.position_date = position_date;
         this.playlist_id = playlist_id;
@@ -85,6 +88,7 @@ public class SongModel implements Parcelable {
         source = in.readString();
         local_file = in.readString();
         local_thumbnail = in.readString();
+        local_lyric = in.readString();
         position = in.readInt();
         position_date = in.readString();
         playlist_id = in.readInt();
@@ -170,6 +174,14 @@ public class SongModel implements Parcelable {
         this.local_thumbnail = local_thumbnail;
     }
 
+    public String getLocal_lyric() {
+        return local_lyric;
+    }
+
+    public void setLocal_lyric(String local_lyric) {
+        this.local_lyric = local_lyric;
+    }
+
     public int getPosition() {
         return position;
     }
@@ -211,6 +223,7 @@ public class SongModel implements Parcelable {
         dest.writeString(source);
         dest.writeString(local_file);
         dest.writeString(local_thumbnail);
+        dest.writeString(local_lyric);
         dest.writeInt(position);
         dest.writeString(position_date);
         dest.writeInt(playlist_id);
