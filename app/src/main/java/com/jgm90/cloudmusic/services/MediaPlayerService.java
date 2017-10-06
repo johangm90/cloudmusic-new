@@ -864,8 +864,14 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
     public void getAlbumArt(final NotificationCompat.Builder builder) {
         try {
             song = activeAudio;
+            String picUrl;
+            if (!TextUtils.isEmpty(song.getLocal_thumbnail())) {
+                picUrl = song.getLocal_thumbnail();
+            } else {
+                picUrl = SharedUtils.server + "pic/" + song.getPic_id();
+            }
             Glide.with(getApplicationContext())
-                    .load(SharedUtils.server + "pic/" + song.getPic_id())
+                    .load(picUrl)
                     .asBitmap()
                     .into(new SimpleTarget<Bitmap>() {
                         @Override

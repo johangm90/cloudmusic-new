@@ -4,7 +4,6 @@ import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
-import android.os.Environment;
 import android.support.annotation.NonNull;
 import android.support.v7.widget.PopupMenu;
 import android.support.v7.widget.RecyclerView;
@@ -40,13 +39,13 @@ import butterknife.ButterKnife;
 
 public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> implements ItemTouchHelperAdapter {
 
+    private final OnStartDragListener dragListener;
     private List<SongModel> model;
     private LayoutInflater inflater;
     private Context context;
     private SongData dao;
     private DialogCaller dialog_listener;
     private SongModel selectedItem;
-    private final OnStartDragListener dragListener;
 
     public SongAdapter(List<SongModel> model, Context context, DialogCaller listener, OnStartDragListener dragListener) {
         inflater = LayoutInflater.from(context);
@@ -73,7 +72,7 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> im
         Collections.swap(model, fromPosition, toPosition);
         notifyItemMoved(fromPosition, toPosition);
         if (selectedItem != null) {
-            selectedItem.setPosition(toPosition+1);
+            selectedItem.setPosition(toPosition + 1);
             selectedItem.setPosition_date(SharedUtils.getDateTime());
             Log.d("Item", "Position: " + String.valueOf(selectedItem.getPosition()));
             Log.d("Item", "Position DateTime: " + String.valueOf(selectedItem.getPosition_date()));
@@ -130,7 +129,7 @@ public class SongAdapter extends RecyclerView.Adapter<SongAdapter.ViewHolder> im
                         filename = filename.replaceAll("\\\\|>|<|\"|\\||\\*|\\?|%|:|#|/", "");
                         switch (item.getItemId()) {
                             case R.id.playlist_item_descargar:
-                                EventBus.getDefault().postSticky(new DownloadEvent(Environment.DIRECTORY_DOWNLOADS, DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED, url, song.getName(), filename));
+                                EventBus.getDefault().postSticky(new DownloadEvent(true, DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED, url, song.getName(), filename));
                                 return true;
                             case R.id.playlist_item_eliminar:
                                 delete(video);

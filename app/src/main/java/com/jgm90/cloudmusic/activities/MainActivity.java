@@ -63,8 +63,6 @@ public class MainActivity extends BaseActivity
     private PlaylistFragment playlistFragment;
     private PackageInfo packageInfo;
 
-    private boolean permissionsGranted;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         setTheme(R.style.AppTheme_NoActionBar);
@@ -205,7 +203,7 @@ public class MainActivity extends BaseActivity
             new MaterialDialog.Builder(this)
                     .title(R.string.about)
                     .positiveText("Cerrar")
-                    .content(Html.fromHtml("<b>Cloud Music</b>, made with "+ emoji +" by <br/><b>Johan</b> to <b>Yessy</b>."))
+                    .content(Html.fromHtml("<b>Cloud Music</b>, made with "+ emoji +" by <br/><b>Johan Guerreros</b>."))
                     .contentLineSpacing(1.6f)
                     .show();
         }
@@ -246,35 +244,30 @@ public class MainActivity extends BaseActivity
 
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
     public void download(DownloadEvent event) {
-        if (checkPermissions(this)) {
-            Downloader dw = new Downloader();
-            dw.download(event.destination, event.visibility, event.url, event.name, event.filename, MainActivity.this);
-        }
+        checkPermissions(MainActivity.this, event.destination, event.visibility, event.url, event.name, event.filename);
     }
 
-    public boolean checkPermissions(Activity context) {
+    public void checkPermissions(Activity context, final boolean destination, final int visibility, final String url, final String name, final String filename) {
         Log.i("App", "Attempt to download");
         Dexter.withActivity(context)
                 .withPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 .withListener(new PermissionListener() {
                     @Override
                     public void onPermissionGranted(PermissionGrantedResponse response) {
-                        permissionsGranted = true;
+                        Downloader dw = new Downloader(getApplicationContext());
+                        dw.download(destination, visibility, url, name, filename);
                     }
 
                     @Override
                     public void onPermissionDenied(PermissionDeniedResponse response) {
                         showPermissionDenied(response.isPermanentlyDenied());
-                        permissionsGranted = false;
                     }
 
                     @Override
                     public void onPermissionRationaleShouldBeShown(PermissionRequest permission, PermissionToken token) {
                         showPermissionRationale(token);
-                        permissionsGranted = false;
                     }
                 }).check();
-        return permissionsGranted;
     }
 
     @TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR1)

@@ -52,6 +52,7 @@ import com.jgm90.cloudmusic.widgets.PlayPauseDrawable;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
+import org.w3c.dom.Text;
 
 import java.util.List;
 
@@ -397,34 +398,43 @@ public class NowPlayingActivity extends BaseActivity {
     }
 
     public void getLyrics(String id) {
-        RestInterface api = RestClient.build(SharedUtils.server);
-        lyrics_call = api.getLyrics(id);
-        lyrics_call.enqueue(new Callback<LyricModel>() {
-            @Override
-            public void onResponse(Call<LyricModel> call, Response<LyricModel> response) {
-                if (response.isSuccessful()) {
-                    lyricModel = response.body();
-                    if (lyricModel.getLyric() != null) {
-                        Log.i("Lyrics", lyricModel.getLyric());
-                        lyrics = Lyrics.parse(lyricModel.getLyric());
-                        lyrics_handler.postDelayed(mUpdateLyrics, 10);
+        song = audioList.get(song_index);
+        if (!TextUtils.isEmpty(song.getLocal_lyric())) {
+            lyrics = Lyrics.parse(song.getLocal_lyric());
+            if (lyrics!=null && lyrics.size()>0) {
+                lyrics_handler.postDelayed(mUpdateLyrics, 10);
+                lyricsView.setVisibility(View.VISIBLE);
+            }
+        } else {
+            RestInterface api = RestClient.build(SharedUtils.server);
+            lyrics_call = api.getLyrics(id);
+            lyrics_call.enqueue(new Callback<LyricModel>() {
+                @Override
+                public void onResponse(Call<LyricModel> call, Response<LyricModel> response) {
+                    if (response.isSuccessful()) {
+                        lyricModel = response.body();
+                        if (lyricModel.getLyric() != null) {
+                            Log.i("Lyrics", lyricModel.getLyric());
+                            lyrics = Lyrics.parse(lyricModel.getLyric());
+                            lyrics_handler.postDelayed(mUpdateLyrics, 10);
+                        } else {
+                            lbl_current_line.setText("No lyrics found");
+                            lbl_next_line.setText("");
+                        }
+                        lyricsView.setVisibility(View.VISIBLE);
                     } else {
-                        lbl_current_line.setText("No lyrics found");
-                        lbl_next_line.setText("");
+                        //RestClient.getErrorMessage(NowPlayingActivity.this, response.message());
+                        Log.e("App", "Bad response");
                     }
-                    lyricsView.setVisibility(View.VISIBLE);
-                } else {
-                    //RestClient.getErrorMessage(NowPlayingActivity.this, response.message());
-                    Log.e("App", "Bad response");
                 }
-            }
 
-            @Override
-            public void onFailure(Call<LyricModel> call, Throwable t) {
-                //RestClient.getErrorMessage(NowPlayingActivity.this, t.getMessage());
-                Log.e("App", "Fail to get lyrics");
-            }
-        });
+                @Override
+                public void onFailure(Call<LyricModel> call, Throwable t) {
+                    //RestClient.getErrorMessage(NowPlayingActivity.this, t.getMessage());
+                    Log.e("App", "Fail to get lyrics");
+                }
+            });
+        }
     }
 
     Palette.Swatch getMostPopulousSwatch(Palette palette) {
@@ -449,7 +459,13 @@ public class NowPlayingActivity extends BaseActivity {
     }
 
     public void setDetails() {
-        String picUrl = SharedUtils.server + "pic/" + song.getPic_id();
+        song = audioList.get(song_index);
+        String picUrl;
+        if (!TextUtils.isEmpty(song.getLocal_thumbnail())) {
+            picUrl = song.getLocal_thumbnail();
+        } else {
+            picUrl = SharedUtils.server + "pic/" + song.getPic_id();
+        }
         albumart.setImageUrl(picUrl, new GlideImageView.LoadListener() {
             @Override
             public void onImageLoaded(GlideImageView imageView) {

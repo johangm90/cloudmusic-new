@@ -13,6 +13,7 @@ import android.support.v7.widget.SwitchCompat;
 import android.support.v7.widget.Toolbar;
 import android.support.v7.widget.helper.ItemTouchHelper;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.CompoundButton;
@@ -25,12 +26,15 @@ import com.jgm90.cloudmusic.data.PlaylistData;
 import com.jgm90.cloudmusic.data.SongData;
 import com.jgm90.cloudmusic.events.DownloadEvent;
 import com.jgm90.cloudmusic.interfaces.DialogCaller;
+import com.jgm90.cloudmusic.interfaces.RestInterface;
 import com.jgm90.cloudmusic.listeners.ItemTouchCallback;
 import com.jgm90.cloudmusic.interfaces.OnStartDragListener;
+import com.jgm90.cloudmusic.models.LyricModel;
 import com.jgm90.cloudmusic.models.PlaylistModel;
 import com.jgm90.cloudmusic.models.SongModel;
 import com.jgm90.cloudmusic.tables.SongsTable;
 import com.jgm90.cloudmusic.utils.Divider;
+import com.jgm90.cloudmusic.utils.RestClient;
 import com.jgm90.cloudmusic.utils.SharedUtils;
 import com.jgm90.cloudmusic.widgets.VulgryMessageView;
 
@@ -45,6 +49,9 @@ import butterknife.ButterKnife;
 import butterknife.Unbinder;
 import icepick.State;
 import jp.wasabeef.recyclerview.animators.SlideInUpAnimator;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class PlaylistDetailActivity extends BaseActivity implements DialogCaller, OnStartDragListener {
 
@@ -117,6 +124,7 @@ public class PlaylistDetailActivity extends BaseActivity implements DialogCaller
             }
             if (offline == 1) {
                 switchOffline.setChecked(true);
+                downloadPlaylist();
             } else {
                 switchOffline.setChecked(false);
             }
@@ -139,23 +147,69 @@ public class PlaylistDetailActivity extends BaseActivity implements DialogCaller
     }
 
     private void downloadPlaylist() {
-        File dir = getDir("Downloads", MODE_PRIVATE);
         List<SongModel> songs = dao.getAllFilter(SongsTable.COL_PLAYLIST_ID + "=" + id);
         if (songs.size() > 0) {
             for (int i=0; i<songs.size(); i++) {
-                if (TextUtils.isEmpty(songs.get(i).getLocal_file())) {
-                    String song_url = SharedUtils.server + "play/" + songs.get(i).getId() + "/320";
-                    String pic_url = SharedUtils.server + "pic/" + songs.get(i).getPic_id();
-                    String song_filename = songs.get(i).getId() + ".mp3";
-                    String pic_filename = songs.get(i).getPic_id() + ".jpg";
-                    EventBus.getDefault().postSticky(new DownloadEvent(dir.toString(), DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED, song_url, songs.get(i).getName(), song_filename));
-                    EventBus.getDefault().postSticky(new DownloadEvent(dir.toString(), DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED, pic_url, songs.get(i).getName(), pic_filename));
-                    songs.get(i).setLocal_file(dir.toString() + "/" + song_filename);
-                    songs.get(i).setLocal_thumbnail(dir.toString() + "/" + pic_filename);
-                    dao.update(songs.get(i));
+                if (!TextUtils.isEmpty(songs.get(i).getLocal_file())) {
+                    File song = new File(songs.get(i).getLocal_file());
+                    if(!song.exists()) {
+                        downloadSong(songs.get(i));
+                    }
+                } else {
+                    downloadSong(songs.get(i));
+                }
+                if (!TextUtils.isEmpty(songs.get(i).getLocal_thumbnail())) {
+                    File thumbnail = new File(songs.get(i).getLocal_thumbnail());
+                    if(!thumbnail.exists()) {
+                        downloadThumbnail(songs.get(i));
+                    }
+                } else {
+                    downloadThumbnail(songs.get(i));
+                }
+                if (TextUtils.isEmpty(songs.get(i).getLocal_lyric())) {
+                    downloadLyric(songs.get(i));
                 }
             }
         }
+    }
+
+    public void downloadSong(SongModel song) {
+        File dir = new File(getExternalFilesDir(null), "Downloads");
+        String song_url = SharedUtils.server + "play/" + song.getId() + "/320";
+        String song_filename = song.getId() + ".mp3";
+        EventBus.getDefault().post(new DownloadEvent(false, DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED, song_url, song.getName(), song_filename));
+        song.setLocal_file(dir.getAbsolutePath() + "/" + song_filename);
+        dao.update(song);
+    }
+
+    public void downloadThumbnail(SongModel song) {
+        File dir = new File(getExternalFilesDir(null), "Downloads");
+        String pic_url = SharedUtils.server + "pic/" + song.getPic_id();
+        String pic_filename = song.getPic_id() + ".jpg";
+        EventBus.getDefault().post(new DownloadEvent(false, DownloadManager.Request.VISIBILITY_HIDDEN, pic_url, song.getName(), pic_filename));
+        song.setLocal_thumbnail(dir.getAbsolutePath() + "/" + pic_filename);
+        dao.update(song);
+    }
+
+    public void downloadLyric(final SongModel song) {
+        RestInterface api = RestClient.build(SharedUtils.server);
+        Call<LyricModel> lyrics_call;lyrics_call = api.getLyrics(song.getLyric_id());
+        lyrics_call.enqueue(new Callback<LyricModel>() {
+            @Override
+            public void onResponse(Call<LyricModel> call, Response<LyricModel> response) {
+                if (response.isSuccessful()) {
+                    song.setLocal_lyric(response.body().getLyric());
+                    dao.update(song);
+                } else {
+                    Log.e("App", "Bad response");
+                }
+            }
+
+            @Override
+            public void onFailure(Call<LyricModel> call, Throwable t) {
+                Log.e("App", "Fail to get lyrics");
+            }
+        });
     }
 
     private void setUpTouch() {

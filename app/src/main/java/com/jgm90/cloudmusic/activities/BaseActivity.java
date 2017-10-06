@@ -14,7 +14,6 @@ import com.jgm90.cloudmusic.R;
 import com.jgm90.cloudmusic.fragments.PlaybackControlsFragment;
 import com.jgm90.cloudmusic.services.MediaPlayerService;
 import com.jgm90.cloudmusic.utils.DbHelper;
-import com.jgm90.cloudmusic.utils.NetworkHelper;
 
 import icepick.Icepick;
 
@@ -62,11 +61,9 @@ public class BaseActivity extends AppCompatActivity implements ServiceConnection
         mControlsFragment = (PlaybackControlsFragment) getFragmentManager()
                 .findFragmentById(R.id.fragment_playback_controls);
         if (mControlsFragment != null) {
-            if (NetworkHelper.isOnline(this)) {
-                getFragmentManager().beginTransaction()
-                        .show(mControlsFragment)
-                        .commit();
-            }
+            getFragmentManager().beginTransaction()
+                    .show(mControlsFragment)
+                    .commit();
         }
     }
 

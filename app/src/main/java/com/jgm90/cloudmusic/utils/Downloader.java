@@ -7,22 +7,27 @@ import android.os.Environment;
 import android.util.Log;
 import android.widget.Toast;
 
+import java.io.File;
+
 public class Downloader {
 
-    private String destination;
+    private boolean destination;
     private int visibility;
     private String url;
     private String name;
     private String filename;
     private Context context;
 
-    public void download(String destination, int visibility, String link, String name, String filename, Context context) {
+    public Downloader(Context context) {
+        this.context = context;
+    }
+
+    public void download(boolean destination, int visibility, String url, String name, String filename) {
         this.destination = destination;
         this.visibility = visibility;
-        this.url = link;
+        this.url = url;
         this.name = name;
         this.filename = filename;
-        this.context = context;
         perform_download();
     }
 
@@ -34,7 +39,15 @@ public class Downloader {
             request.setDescription("Cloud Music");
             request.setTitle(name);
             request.allowScanningByMediaScanner();
-            request.setDestinationInExternalPublicDir(destination, filename);
+            if (destination) {
+                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, filename);
+            } else {
+                File dir = new File(context.getExternalFilesDir(null), "Downloads");
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+                request.setDestinationInExternalFilesDir(context, null, "/Downloads/" + filename);
+            }
             request.setNotificationVisibility(visibility);
             DownloadManager manager = (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
             manager.enqueue(request);
