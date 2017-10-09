@@ -400,7 +400,8 @@ public class NowPlayingActivity extends BaseActivity {
     public void getLyrics(String id) {
         song = audioList.get(song_index);
         if (!TextUtils.isEmpty(song.getLocal_lyric())) {
-            lyrics = Lyrics.parse(song.getLocal_lyric());
+            lyricModel = new LyricModel(1,1,song.getLocal_lyric(), 200);
+            lyrics = Lyrics.parse(lyricModel.getLyric());
             if (lyrics!=null && lyrics.size()>0) {
                 lyrics_handler.postDelayed(mUpdateLyrics, 10);
                 lyricsView.setVisibility(View.VISIBLE);

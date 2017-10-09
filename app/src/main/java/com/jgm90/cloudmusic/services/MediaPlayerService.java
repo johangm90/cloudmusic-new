@@ -245,7 +245,13 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
 
     public static String getAlbumArtUrl() {
         if (song != null) {
-            return SharedUtils.server + "pic/" + song.getPic_id();
+            String picUrl;
+            if (!TextUtils.isEmpty(song.getLocal_thumbnail())) {
+                picUrl = song.getLocal_thumbnail();
+            } else {
+                picUrl = SharedUtils.server + "pic/" + song.getPic_id();
+            }
+            return picUrl;
         }
         return "";
     }
