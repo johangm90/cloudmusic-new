@@ -2,7 +2,6 @@ apply plugin: 'com.android.application'
 
 android {
     compileSdkVersion 26
-    buildToolsVersion "26.0.1"
     defaultConfig {
         applicationId "com.jgm90.cloudmusic"
         minSdkVersion 17
@@ -38,7 +37,7 @@ dependencies {
     compile "com.android.support:percent:${slv}"
     compile "com.android.support:support-dynamic-animation:${slv}"
     compile "frankiesardo:icepick:${ipv}"
-    provided "frankiesardo:icepick-processor:${ipv}"
+    annotationProcessor "frankiesardo:icepick-processor:${ipv}"
     compile 'com.minimize.library:seekbar-compat:0.2.5'
     compile 'com.android.support.constraint:constraint-layout:1.0.2'
     compile 'com.squareup.retrofit2:retrofit:2.3.0'
