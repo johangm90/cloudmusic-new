@@ -18,7 +18,6 @@ import android.view.ViewGroup;
 import com.jgm90.cloudmusic.R;
 import com.jgm90.cloudmusic.adapters.SearchAdapter;
 import com.jgm90.cloudmusic.interfaces.RestInterface;
-import com.jgm90.cloudmusic.models.SearchModel;
 import com.jgm90.cloudmusic.models.SongModel;
 import com.jgm90.cloudmusic.utils.Divider;
 import com.jgm90.cloudmusic.utils.NetworkHelper;
@@ -84,7 +83,7 @@ public class SearchFragment extends BaseFragment implements SearchView.OnQueryTe
             mRecyclerView.setAdapter(mAdapter);
             mAdapter.notifyDataSetChanged();
         }
-        if (mModel.size()==0) {
+        if (mModel.size() == 0) {
             SharedUtils.showMessage(message_view, R.drawable.ic_search_black_24dp, R.string.search_message);
         }
         return rootView;
@@ -108,7 +107,7 @@ public class SearchFragment extends BaseFragment implements SearchView.OnQueryTe
 
     @OnClick(R.id.message_view)
     public void reload() {
-        if (search_query.length()>0) {
+        if (search_query.length() > 0) {
             if (NetworkHelper.isOnline(getContext())) {
                 message_view.setVisibility(View.GONE);
                 mModel.clear();

@@ -47,7 +47,7 @@ public class Divider extends RecyclerView.ItemDecoration {
             final View child = parent.getChildAt(i);
             final RecyclerView.LayoutParams params = (RecyclerView.LayoutParams) child
                     .getLayoutParams();
-            int top = child.getBottom() + params.bottomMargin  + Math.round(child.getTranslationY());
+            int top = child.getBottom() + params.bottomMargin + Math.round(child.getTranslationY());
             int bottom = top + mDivider.getIntrinsicHeight();
             mDivider.setBounds(left, top, right, bottom);
             mDivider.draw(c);

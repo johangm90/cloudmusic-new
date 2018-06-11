@@ -6,7 +6,6 @@ import android.database.Cursor;
 
 import com.jgm90.cloudmusic.interfaces.DataTable;
 import com.jgm90.cloudmusic.models.SongModel;
-import com.jgm90.cloudmusic.models.VideoModel;
 import com.jgm90.cloudmusic.tables.SongsTable;
 import com.jgm90.cloudmusic.utils.DataUtils;
 
@@ -184,6 +183,6 @@ public class SongData extends BaseData implements DataTable<SongModel> {
         } finally {
             c.close();
         }
-        return pos+1;
+        return pos + 1;
     }
 }

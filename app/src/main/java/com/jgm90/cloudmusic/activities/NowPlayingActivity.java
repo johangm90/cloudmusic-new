@@ -14,6 +14,7 @@ import android.support.animation.SpringForce;
 import android.support.design.widget.CoordinatorLayout;
 import android.support.design.widget.FloatingActionButton;
 import android.support.v4.content.ContextCompat;
+import android.support.v4.view.ViewPager;
 import android.support.v7.app.ActionBar;
 import android.support.v7.graphics.Palette;
 import android.support.v7.widget.Toolbar;
@@ -33,11 +34,11 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.animation.GlideAnimation;
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.jgm90.cloudmusic.R;
+import com.jgm90.cloudmusic.adapters.SlideAdapter;
 import com.jgm90.cloudmusic.events.IsPlayingEvent;
 import com.jgm90.cloudmusic.events.OnSourceChangeEvent;
 import com.jgm90.cloudmusic.events.PlayPauseEvent;
 import com.jgm90.cloudmusic.interfaces.RestInterface;
-import com.jgm90.cloudmusic.listeners.SwipeTouchListener;
 import com.jgm90.cloudmusic.models.LyricModel;
 import com.jgm90.cloudmusic.models.SongModel;
 import com.jgm90.cloudmusic.services.MediaPlayerService;
@@ -46,13 +47,11 @@ import com.jgm90.cloudmusic.utils.LyricLine;
 import com.jgm90.cloudmusic.utils.Lyrics;
 import com.jgm90.cloudmusic.utils.RestClient;
 import com.jgm90.cloudmusic.utils.SharedUtils;
-import com.jgm90.cloudmusic.widgets.GlideImageView;
 import com.jgm90.cloudmusic.widgets.PlayPauseDrawable;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 import org.greenrobot.eventbus.ThreadMode;
-import org.w3c.dom.Text;
 
 import java.util.List;
 
@@ -60,6 +59,7 @@ import app.minimize.com.seek_bar_compat.SeekBarCompat;
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import butterknife.OnClick;
+import icepick.State;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -71,8 +71,10 @@ public class NowPlayingActivity extends BaseActivity {
     public final static String LYRICS_OBJECT = "lyrics_model";
     public static List<SongModel> audioList;
     // views
-    @BindView(R.id.album_art)
-    public GlideImageView albumart;
+    //@BindView(R.id.album_art)
+    //public GlideImageView albumart;
+    @BindView(R.id.pager)
+    ViewPager pager;
     @BindView(R.id.lyrics_view)
     public RelativeLayout lyricsView;
     @BindView(R.id.lbl_currect_line)
@@ -120,7 +122,9 @@ public class NowPlayingActivity extends BaseActivity {
             progress_handler.postDelayed(mUpdateProgress, 50);
         }
     };
-    private int song_index;
+    private SlideAdapter slideAdapter;
+    @State
+    public int song_index;
     private SongModel song;
     private PlayPauseDrawable playPauseDrawable = new PlayPauseDrawable();
     private LyricModel lyricModel;
@@ -189,7 +193,7 @@ public class NowPlayingActivity extends BaseActivity {
         setContentView(R.layout.activity_now_playing);
         setupToolbar();
         ButterKnife.bind(this);
-        albumart.setOnTouchListener(new SwipeTouchListener(this) {
+        /*albumart.setOnTouchListener(new SwipeTouchListener(this) {
             @Override
             public void onSwipeRight(float velocity) {
                 skipToPrevious();
@@ -201,7 +205,7 @@ public class NowPlayingActivity extends BaseActivity {
                 skipToNext();
                 anim_swipe(albumart, velocity);
             }
-        });
+        });*/
         Bundle extras = getIntent().getExtras();
         main_handler = new Handler();
         progress_handler = new Handler();
@@ -250,6 +254,29 @@ public class NowPlayingActivity extends BaseActivity {
                 getLyrics(audioList.get(song_index).getId());
             }
         }
+        slideAdapter = new SlideAdapter(this, audioList);
+        pager.setAdapter(slideAdapter);
+        pager.setCurrentItem(song_index);
+        pager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
+            @Override
+            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
+
+            }
+
+            @Override
+            public void onPageSelected(int position) {
+                if (song_index > position) {
+                    skipToPrevious();
+                } else if (song_index < position) {
+                    skipToNext();
+                }
+            }
+
+            @Override
+            public void onPageScrollStateChanged(int state) {
+
+            }
+        });
         EventBus.getDefault().removeStickyEvent(OnSourceChangeEvent.class);
         EventBus.getDefault().register(this);
         init();
@@ -400,9 +427,9 @@ public class NowPlayingActivity extends BaseActivity {
     public void getLyrics(String id) {
         song = audioList.get(song_index);
         if (!TextUtils.isEmpty(song.getLocal_lyric())) {
-            lyricModel = new LyricModel(1,1,song.getLocal_lyric(), 200);
+            lyricModel = new LyricModel(1, 1, song.getLocal_lyric(), 200);
             lyrics = Lyrics.parse(lyricModel.getLyric());
-            if (lyrics!=null && lyrics.size()>0) {
+            if (lyrics != null && lyrics.size() > 0) {
                 lyrics_handler.postDelayed(mUpdateLyrics, 10);
                 lyricsView.setVisibility(View.VISIBLE);
             }
@@ -467,12 +494,18 @@ public class NowPlayingActivity extends BaseActivity {
         } else {
             picUrl = SharedUtils.server + "pic/" + song.getPic_id();
         }
-        albumart.setImageUrl(picUrl, new GlideImageView.LoadListener() {
+        /*albumart.setImageUrl(picUrl, new GlideImageView.LoadListener() {
             @Override
             public void onImageLoaded(GlideImageView imageView) {
                 scheduleStartPostponedTransition(imageView);
             }
-        });
+        });*/
+        if (SharedUtils.getShuffle(this)) {
+            pager.setCurrentItem(song_index, false);
+        } else {
+            pager.setCurrentItem(song_index);
+        }
+        scheduleStartPostponedTransition(pager);
         Glide.with(getApplicationContext())
                 .load(picUrl)
                 .asBitmap()

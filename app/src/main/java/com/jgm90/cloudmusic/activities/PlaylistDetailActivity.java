@@ -1,10 +1,7 @@
 package com.jgm90.cloudmusic.activities;
 
 import android.app.DownloadManager;
-import android.content.Context;
-import android.net.Uri;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Parcelable;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
@@ -18,7 +15,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.RelativeLayout;
-import android.widget.Toast;
 
 import com.jgm90.cloudmusic.R;
 import com.jgm90.cloudmusic.adapters.SongAdapter;
@@ -26,9 +22,9 @@ import com.jgm90.cloudmusic.data.PlaylistData;
 import com.jgm90.cloudmusic.data.SongData;
 import com.jgm90.cloudmusic.events.DownloadEvent;
 import com.jgm90.cloudmusic.interfaces.DialogCaller;
+import com.jgm90.cloudmusic.interfaces.OnStartDragListener;
 import com.jgm90.cloudmusic.interfaces.RestInterface;
 import com.jgm90.cloudmusic.listeners.ItemTouchCallback;
-import com.jgm90.cloudmusic.interfaces.OnStartDragListener;
 import com.jgm90.cloudmusic.models.LyricModel;
 import com.jgm90.cloudmusic.models.PlaylistModel;
 import com.jgm90.cloudmusic.models.SongModel;
@@ -149,10 +145,10 @@ public class PlaylistDetailActivity extends BaseActivity implements DialogCaller
     private void downloadPlaylist() {
         List<SongModel> songs = dao.getAllFilter(SongsTable.COL_PLAYLIST_ID + "=" + id);
         if (songs.size() > 0) {
-            for (int i=0; i<songs.size(); i++) {
+            for (int i = 0; i < songs.size(); i++) {
                 if (!TextUtils.isEmpty(songs.get(i).getLocal_file())) {
                     File song = new File(songs.get(i).getLocal_file());
-                    if(!song.exists()) {
+                    if (!song.exists()) {
                         downloadSong(songs.get(i));
                     }
                 } else {
@@ -160,7 +156,7 @@ public class PlaylistDetailActivity extends BaseActivity implements DialogCaller
                 }
                 if (!TextUtils.isEmpty(songs.get(i).getLocal_thumbnail())) {
                     File thumbnail = new File(songs.get(i).getLocal_thumbnail());
-                    if(!thumbnail.exists()) {
+                    if (!thumbnail.exists()) {
                         downloadThumbnail(songs.get(i));
                     }
                 } else {
@@ -193,7 +189,8 @@ public class PlaylistDetailActivity extends BaseActivity implements DialogCaller
 
     public void downloadLyric(final SongModel song) {
         RestInterface api = RestClient.build(SharedUtils.server);
-        Call<LyricModel> lyrics_call;lyrics_call = api.getLyrics(song.getLyric_id());
+        Call<LyricModel> lyrics_call;
+        lyrics_call = api.getLyrics(song.getLyric_id());
         lyrics_call.enqueue(new Callback<LyricModel>() {
             @Override
             public void onResponse(Call<LyricModel> call, Response<LyricModel> response) {

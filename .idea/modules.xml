@@ -2,11 +2,8 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://D:\dev\cloudmusic-new\CloudMusic.iml" filepath="D:\dev\cloudmusic-new\CloudMusic.iml" />
       <module fileurl="file://$PROJECT_DIR$/app/app.iml" filepath="$PROJECT_DIR$/app/app.iml" />
-      <module fileurl="file://D:\dev\cloudmusic-new\app\app.iml" filepath="D:\dev\cloudmusic-new\app\app.iml" />
-      <module fileurl="file://$PROJECT_DIR$/cloudmusic-new.iml" filepath="$PROJECT_DIR$/cloudmusic-new.iml" />
-      <module fileurl="file://D:\dev\cloudmusic-new\cloudmusic-new.iml" filepath="D:\dev\cloudmusic-new\cloudmusic-new.iml" />
+      <module fileurl="file://$PROJECT_DIR$/cloudmusic.iml" filepath="$PROJECT_DIR$/cloudmusic.iml" />
     </modules>
   </component>
 </project>

@@ -7,11 +7,11 @@
         <item
             android:id="@+id/nav_buscar"
             android:icon="@drawable/ic_search_black_24dp"
-            android:title="@string/search"/>
+            android:title="@string/search" />
         <item
             android:id="@+id/nav_playlists"
             android:icon="@drawable/ic_library_music_black_24dp"
-            android:title="@string/playlists"/>
+            android:title="@string/playlists" />
     </group>
 
     <group android:id="@+id/misc_actions">

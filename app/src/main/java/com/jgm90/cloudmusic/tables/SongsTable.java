@@ -23,7 +23,7 @@ public class SongsTable {
     public static void create(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE " + TABLE_NAME + "(" +
                 COL_ID + " INTEGER UNIQUE," +
-                COL_NAME  + " TEXT," +
+                COL_NAME + " TEXT," +
                 COL_ARTIST + " TEXT," +
                 COL_ALBUM + " TEXT," +
                 COL_PIC_ID + " TEXT," +

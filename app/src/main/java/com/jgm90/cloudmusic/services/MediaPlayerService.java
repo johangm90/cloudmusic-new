@@ -17,13 +17,14 @@ import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
+import android.support.v4.app.NotificationCompat;
 import android.support.v4.content.ContextCompat;
 import android.support.v4.media.MediaMetadataCompat;
+import android.support.v4.media.app.NotificationCompat.MediaStyle;
 import android.support.v4.media.session.MediaButtonReceiver;
 import android.support.v4.media.session.MediaControllerCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
-import android.support.v7.app.NotificationCompat;
 import android.telephony.PhoneStateListener;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
@@ -182,12 +183,21 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
         @Override
         public boolean onMediaButtonEvent(Intent mediaButtonEvent) {
             KeyEvent keyEvent = mediaButtonEvent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
-            if (keyEvent.getKeyCode() == KeyEvent.KEYCODE_HEADSETHOOK) {
+            int keyCode = keyEvent.getKeyCode();
+            if (keyCode == KeyEvent.KEYCODE_HEADSETHOOK) {
                 if (keyEvent.getAction() == KeyEvent.ACTION_UP && !keyEvent.isLongPress()) {
                     onRemoteClick();
                 }
                 return true;
             } else {
+                switch (keyCode) {
+                    case KeyEvent.KEYCODE_MEDIA_NEXT:
+                        onSkipToNext();
+                        return true;
+                    case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+                        onSkipToPrevious();
+                        return true;
+                }
                 return super.onMediaButtonEvent(mediaButtonEvent);
             }
         }
@@ -538,8 +548,8 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
                 String source;
                 if (!TextUtils.isEmpty(activeAudio.getLocal_file())) {
                     File song = new File(activeAudio.getLocal_file());
-                    if(song.exists()) {
-                       source = activeAudio.getLocal_file();
+                    if (song.exists()) {
+                        source = activeAudio.getLocal_file();
                     } else {
                         source = SharedUtils.server + "play/" + activeAudio.getId() + "/" + "320";
                     }
@@ -835,10 +845,10 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
             action = "play";
         }
         // Create a new Notification
-        final NotificationCompat.Builder notificationBuilder = (NotificationCompat.Builder) new NotificationCompat.Builder(this)
+        final NotificationCompat.Builder notificationBuilder = (NotificationCompat.Builder) new NotificationCompat.Builder(this, "playback")
                 .setShowWhen(false)
                 // Set the Notification style
-                .setStyle(new NotificationCompat.MediaStyle()
+                .setStyle(new MediaStyle()
                         // Attach our MediaSession token
                         .setMediaSession(mediaSession.getSessionToken())
                         // Show our playback controls in the compact notification view.

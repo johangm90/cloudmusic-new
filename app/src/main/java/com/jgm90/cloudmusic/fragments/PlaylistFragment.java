@@ -100,7 +100,7 @@ public class PlaylistFragment extends BaseFragment implements SearchView.OnQuery
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
-        if(!hidden) {
+        if (!hidden) {
             reload();
         }
     }

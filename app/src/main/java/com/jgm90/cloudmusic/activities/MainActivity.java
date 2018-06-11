@@ -3,11 +3,9 @@ package com.jgm90.cloudmusic.activities;
 import android.Manifest;
 import android.annotation.TargetApi;
 import android.app.Activity;
-import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
-import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -203,7 +201,7 @@ public class MainActivity extends BaseActivity
             new MaterialDialog.Builder(this)
                     .title(R.string.about)
                     .positiveText("Cerrar")
-                    .content(Html.fromHtml("<b>Cloud Music</b>, made with "+ emoji +" by <br/><b>Johan Guerreros</b>."))
+                    .content(Html.fromHtml("<b>Cloud Music</b>, made with " + emoji + " by <br/><b>Johan Guerreros</b>."))
                     .contentLineSpacing(1.6f)
                     .show();
         }
@@ -212,7 +210,7 @@ public class MainActivity extends BaseActivity
         return true;
     }
 
-    public String getEmojiByUnicode(int unicode){
+    public String getEmojiByUnicode(int unicode) {
         return new String(Character.toChars(unicode));
     }
 
