@@ -171,7 +171,7 @@ public class PlaylistDetailActivity extends BaseActivity implements DialogCaller
 
     public void downloadSong(SongModel song) {
         File dir = new File(getExternalFilesDir(null), "Downloads");
-        String song_url = SharedUtils.server + "play/" + song.getId() + "/320";
+        String song_url = SharedUtils.server + "play/" + song.getId() + "/160";
         String song_filename = song.getId() + ".mp3";
         EventBus.getDefault().post(new DownloadEvent(false, DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED, song_url, song.getName(), song_filename));
         song.setLocal_file(dir.getAbsolutePath() + "/" + song_filename);

@@ -4,13 +4,11 @@ import android.app.Fragment;
 import android.content.Intent;
 import android.os.Bundle;
 import android.support.annotation.NonNull;
-import android.support.v4.app.ActivityCompat;
-import android.support.v4.app.ActivityOptionsCompat;
 import android.support.v4.content.ContextCompat;
 import android.support.v4.media.MediaMetadataCompat;
 import android.support.v4.media.session.MediaControllerCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
-import android.support.v4.view.ViewCompat;
+import android.support.v7.widget.AppCompatImageView;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -20,14 +18,13 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.bumptech.glide.Glide;
+import com.jgm90.cloudmusic.GlideApp;
 import com.jgm90.cloudmusic.R;
 import com.jgm90.cloudmusic.activities.NowPlayingActivity;
 import com.jgm90.cloudmusic.events.IsPlayingEvent;
 import com.jgm90.cloudmusic.events.OnSourceChangeEvent;
 import com.jgm90.cloudmusic.events.PlayPauseEvent;
 import com.jgm90.cloudmusic.services.MediaPlayerService;
-import com.jgm90.cloudmusic.widgets.GlideImageView;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -46,7 +43,7 @@ public class PlaybackControlsFragment extends Fragment {
     private TextView mTitle;
     private TextView mSubtitle;
     private TextView mExtraInfo;
-    private GlideImageView mAlbumArt;
+    private AppCompatImageView mAlbumArt;
     private String mArtUrl;
     // Receive callbacks from the MediaController. Here we update our state such as which queue
     // is being shown, the current title and description and the PlaybackState.
@@ -71,23 +68,20 @@ public class PlaybackControlsFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         final View rootView = inflater.inflate(R.layout.fragment_playback_controls, container, false);
-        mPlayPause = (ImageButton) rootView.findViewById(R.id.play_pause);
+        mPlayPause = rootView.findViewById(R.id.play_pause);
         mPlayPause.setEnabled(true);
         mPlayPause.setOnClickListener(mButtonListener);
-        mTitle = (TextView) rootView.findViewById(R.id.title);
-        mSubtitle = (TextView) rootView.findViewById(R.id.artist);
-        mExtraInfo = (TextView) rootView.findViewById(R.id.extra_info);
-        mAlbumArt = (GlideImageView) rootView.findViewById(R.id.album_art);
+        mTitle = rootView.findViewById(R.id.title);
+        mSubtitle = rootView.findViewById(R.id.artist);
+        mExtraInfo = rootView.findViewById(R.id.extra_info);
+        mAlbumArt = rootView.findViewById(R.id.album_art);
         mTitle.setSelected(true);
         rootView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(getActivity(), NowPlayingActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                String transitionName = ViewCompat.getTransitionName(mAlbumArt);
-                ActivityOptionsCompat options = ActivityOptionsCompat.makeSceneTransitionAnimation(
-                        getActivity(), mAlbumArt, transitionName);
-                ActivityCompat.startActivity(getActivity(), intent, options.toBundle());
+                startActivity(intent);
             }
         });
         return rootView;
@@ -144,10 +138,10 @@ public class PlaybackControlsFragment extends Fragment {
         }
         if (!TextUtils.equals(artUrl, mArtUrl)) {
             mArtUrl = artUrl;
-            Glide.with(getActivity())
+            GlideApp.with(getActivity())
                     .load(mArtUrl)
                     .placeholder(R.drawable.default_cover)
-                    .crossFade()
+                    .centerCrop()
                     .into(mAlbumArt);
         }
     }
@@ -155,7 +149,11 @@ public class PlaybackControlsFragment extends Fragment {
     public void loadData() {
         mTitle.setText(MediaPlayerService.getSongName());
         mSubtitle.setText(MediaPlayerService.getSongArtists());
-        mAlbumArt.setImageUrl(MediaPlayerService.getAlbumArtUrl(), null);
+        GlideApp.with(getActivity())
+                .load(MediaPlayerService.getAlbumArtUrl())
+                .placeholder(R.drawable.default_cover)
+                .centerCrop()
+                .into(mAlbumArt);
     }
 
     public void setExtraInfo(String extraInfo) {

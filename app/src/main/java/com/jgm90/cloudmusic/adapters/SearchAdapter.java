@@ -85,7 +85,7 @@ public class SearchAdapter extends RecyclerView.Adapter<SearchAdapter.ViewHolder
                     @Override
                     public boolean onMenuItemClick(MenuItem item) {
                         SongModel song = model.get(getAdapterPosition());
-                        String url = SharedUtils.server + "play/" + song.getId() + "/320";
+                        String url = SharedUtils.server + "play/" + song.getId() + "/160";
                         String filename;
                         filename = song.getName() + ".mp3";
                         filename = filename.replaceAll("\\\\|>|<|\"|\\||\\*|\\?|%|:|#|/", "");

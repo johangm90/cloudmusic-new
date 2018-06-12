@@ -17,6 +17,8 @@ import android.os.Binder;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
+import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
 import android.support.v4.app.NotificationCompat;
 import android.support.v4.content.ContextCompat;
 import android.support.v4.media.MediaMetadataCompat;
@@ -31,9 +33,9 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.KeyEvent;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.request.animation.GlideAnimation;
 import com.bumptech.glide.request.target.SimpleTarget;
+import com.bumptech.glide.request.transition.Transition;
+import com.jgm90.cloudmusic.GlideApp;
 import com.jgm90.cloudmusic.R;
 import com.jgm90.cloudmusic.activities.NowPlayingActivity;
 import com.jgm90.cloudmusic.events.IsPlayingEvent;
@@ -551,10 +553,10 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
                     if (song.exists()) {
                         source = activeAudio.getLocal_file();
                     } else {
-                        source = SharedUtils.server + "play/" + activeAudio.getId() + "/" + "320";
+                        source = SharedUtils.server + "play/" + activeAudio.getId() + "/" + "160";
                     }
                 } else {
-                    source = SharedUtils.server + "play/" + activeAudio.getId() + "/" + "320";
+                    source = SharedUtils.server + "play/" + activeAudio.getId() + "/" + "160";
                 }
                 Log.d("MediaPlayer", source);
                 mediaPlayer.setDataSource(source);
@@ -886,12 +888,12 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
             } else {
                 picUrl = SharedUtils.server + "pic/" + song.getPic_id();
             }
-            Glide.with(getApplicationContext())
-                    .load(picUrl)
+            GlideApp.with(this)
                     .asBitmap()
+                    .load(picUrl)
                     .into(new SimpleTarget<Bitmap>() {
                         @Override
-                        public void onResourceReady(Bitmap resource, GlideAnimation<? super Bitmap> glideAnimation) {
+                        public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
                             builder.setLargeIcon(resource);
                             ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(NOTIFICATION_ID, builder.build());
                             updateMetaData(resource);

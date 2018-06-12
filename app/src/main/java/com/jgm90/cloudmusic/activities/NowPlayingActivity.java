@@ -8,9 +8,8 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
-import android.support.animation.DynamicAnimation;
-import android.support.animation.SpringAnimation;
-import android.support.animation.SpringForce;
+import android.support.annotation.NonNull;
+import android.support.annotation.Nullable;
 import android.support.design.widget.CoordinatorLayout;
 import android.support.design.widget.FloatingActionButton;
 import android.support.v4.content.ContextCompat;
@@ -22,17 +21,13 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.view.View;
-import android.view.ViewTreeObserver;
-import android.view.animation.Animation;
 import android.widget.ImageView;
-import android.widget.RelativeLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
-import com.bumptech.glide.Glide;
-import com.bumptech.glide.request.animation.GlideAnimation;
 import com.bumptech.glide.request.target.SimpleTarget;
+import com.bumptech.glide.request.transition.Transition;
+import com.jgm90.cloudmusic.GlideApp;
 import com.jgm90.cloudmusic.R;
 import com.jgm90.cloudmusic.adapters.SlideAdapter;
 import com.jgm90.cloudmusic.events.IsPlayingEvent;
@@ -47,6 +42,7 @@ import com.jgm90.cloudmusic.utils.LyricLine;
 import com.jgm90.cloudmusic.utils.Lyrics;
 import com.jgm90.cloudmusic.utils.RestClient;
 import com.jgm90.cloudmusic.utils.SharedUtils;
+import com.jgm90.cloudmusic.widgets.CMViewPager;
 import com.jgm90.cloudmusic.widgets.PlayPauseDrawable;
 
 import org.greenrobot.eventbus.EventBus;
@@ -71,16 +67,8 @@ public class NowPlayingActivity extends BaseActivity {
     public final static String LYRICS_OBJECT = "lyrics_model";
     public static List<SongModel> audioList;
     // views
-    //@BindView(R.id.album_art)
-    //public GlideImageView albumart;
     @BindView(R.id.pager)
-    ViewPager pager;
-    @BindView(R.id.lyrics_view)
-    public RelativeLayout lyricsView;
-    @BindView(R.id.lbl_currect_line)
-    public TextView lbl_current_line;
-    @BindView(R.id.lbl_next_line)
-    public TextView lbl_next_line;
+    CMViewPager pager;
     @BindView(R.id.song_title)
     public TextView songtitle;
     @BindView(R.id.song_artist)
@@ -130,7 +118,7 @@ public class NowPlayingActivity extends BaseActivity {
     private LyricModel lyricModel;
     private List<LyricLine> lyrics;
     private int current_line;
-    public Runnable mUpdateLyrics = new Runnable() {
+    /*public Runnable mUpdateLyrics = new Runnable() {
         @Override
         public void run() {
             if (player_service.isPlaying() && lbl_current_line != null) {
@@ -162,7 +150,7 @@ public class NowPlayingActivity extends BaseActivity {
             }
             lyrics_handler.postDelayed(mUpdateLyrics, 50);
         }
-    };
+    };*/
     private Handler main_handler, progress_handler, lyrics_handler;
     //Binding this Client to the AudioPlayer Service
     private ServiceConnection serviceConnection = new ServiceConnection() {
@@ -183,7 +171,7 @@ public class NowPlayingActivity extends BaseActivity {
         @Override
         public void run() {
             getDetail(audioList.get(song_index).getId());
-            getLyrics(audioList.get(song_index).getId());
+            //getLyrics(audioList.get(song_index).getId());
         }
     };
 
@@ -193,19 +181,6 @@ public class NowPlayingActivity extends BaseActivity {
         setContentView(R.layout.activity_now_playing);
         setupToolbar();
         ButterKnife.bind(this);
-        /*albumart.setOnTouchListener(new SwipeTouchListener(this) {
-            @Override
-            public void onSwipeRight(float velocity) {
-                skipToPrevious();
-                anim_swipe(albumart, velocity);
-            }
-
-            @Override
-            public void onSwipeLeft(float velocity) {
-                skipToNext();
-                anim_swipe(albumart, velocity);
-            }
-        });*/
         Bundle extras = getIntent().getExtras();
         main_handler = new Handler();
         progress_handler = new Handler();
@@ -223,7 +198,7 @@ public class NowPlayingActivity extends BaseActivity {
             } else {
                 getDetail(audioList.get(song_index).getId());
             }
-            if (lyricModel != null) {
+            /*if (lyricModel != null) {
                 if (lyricModel.getLyric() != null) {
                     lyrics = Lyrics.parse(lyricModel.getLyric());
                     if (lyrics.size() > 0) {
@@ -239,7 +214,7 @@ public class NowPlayingActivity extends BaseActivity {
             } else {
                 getLyrics(audioList.get(song_index).getId());
             }
-            lyricsView.setVisibility(View.VISIBLE);
+            lyricsView.setVisibility(View.VISIBLE);*/
         } else {
             if (extras != null) {
                 song_index = extras.getInt("SONG_INDEX");
@@ -251,7 +226,7 @@ public class NowPlayingActivity extends BaseActivity {
                 song_index = MediaPlayerService.audioIndex;
                 song = MediaPlayerService.song;
                 setDetails();
-                getLyrics(audioList.get(song_index).getId());
+                //getLyrics(audioList.get(song_index).getId());
             }
         }
         slideAdapter = new SlideAdapter(this, audioList);
@@ -317,23 +292,12 @@ public class NowPlayingActivity extends BaseActivity {
         }
     }
 
-    private void anim_lbl() {
+    /*private void anim_lbl() {
         Animation a = android.view.animation.AnimationUtils.loadAnimation(this, R.anim.slide_up);
         a.reset();
         lbl_current_line.clearAnimation();
         lbl_current_line.startAnimation(a);
-    }
-
-    private void anim_swipe(View view, float velocity) {
-        SpringAnimation animation = new SpringAnimation(view, DynamicAnimation.X);
-        SpringForce force = new SpringForce();
-        force.setFinalPosition(view.getX());
-        force.setDampingRatio(SpringForce.DAMPING_RATIO_LOW_BOUNCY);
-        force.setStiffness(SpringForce.STIFFNESS_LOW);
-        animation.setSpring(force);
-        animation.setStartVelocity(velocity);
-        animation.start();
-    }
+    }*/
 
     @OnClick(R.id.playpausefloating)
     public void playOrPause() {
@@ -368,7 +332,7 @@ public class NowPlayingActivity extends BaseActivity {
     protected void onPause() {
         super.onPause();
         progress_handler.removeCallbacks(mUpdateProgress);
-        lyrics_handler.removeCallbacks(mUpdateLyrics);
+        //lyrics_handler.removeCallbacks(mUpdateLyrics);
     }
 
     @Override
@@ -377,9 +341,9 @@ public class NowPlayingActivity extends BaseActivity {
         if (player_service != null && player_service.isPlaying()) {
             progress_handler.post(mUpdateProgress);
         }
-        if (lyricModel != null && lyricModel.getLyric() != null) {
+        /*if (lyricModel != null && lyricModel.getLyric() != null) {
             lyrics_handler.post(mUpdateLyrics);
-        }
+        }*/
     }
 
     @Override
@@ -389,7 +353,7 @@ public class NowPlayingActivity extends BaseActivity {
             song_call.cancel();
         }
         progress_handler.removeCallbacks(mUpdateProgress);
-        lyrics_handler.removeCallbacks(mUpdateLyrics);
+        //lyrics_handler.removeCallbacks(mUpdateLyrics);
         EventBus.getDefault().unregister(this);
         unbindService(serviceConnection);
     }
@@ -413,8 +377,8 @@ public class NowPlayingActivity extends BaseActivity {
 
     private void resetLyricsView() {
         current_line = 0;
-        lbl_current_line.setText("");
-        lbl_next_line.setText("");
+        //lbl_current_line.setText("");
+        //lbl_next_line.setText("");
     }
 
     public void getDetail(String id) {
@@ -430,8 +394,8 @@ public class NowPlayingActivity extends BaseActivity {
             lyricModel = new LyricModel(1, 1, song.getLocal_lyric(), 200);
             lyrics = Lyrics.parse(lyricModel.getLyric());
             if (lyrics != null && lyrics.size() > 0) {
-                lyrics_handler.postDelayed(mUpdateLyrics, 10);
-                lyricsView.setVisibility(View.VISIBLE);
+                //lyrics_handler.postDelayed(mUpdateLyrics, 10);
+                //lyricsView.setVisibility(View.VISIBLE);
             }
         } else {
             RestInterface api = RestClient.build(SharedUtils.server);
@@ -444,12 +408,12 @@ public class NowPlayingActivity extends BaseActivity {
                         if (lyricModel.getLyric() != null) {
                             Log.i("Lyrics", lyricModel.getLyric());
                             lyrics = Lyrics.parse(lyricModel.getLyric());
-                            lyrics_handler.postDelayed(mUpdateLyrics, 10);
+                            //lyrics_handler.postDelayed(mUpdateLyrics, 10);
                         } else {
-                            lbl_current_line.setText("No lyrics found");
-                            lbl_next_line.setText("");
+                            //lbl_current_line.setText("No lyrics found");
+                            //lbl_next_line.setText("");
                         }
-                        lyricsView.setVisibility(View.VISIBLE);
+                        //lyricsView.setVisibility(View.VISIBLE);
                     } else {
                         //RestClient.getErrorMessage(NowPlayingActivity.this, response.message());
                         Log.e("App", "Bad response");
@@ -494,24 +458,17 @@ public class NowPlayingActivity extends BaseActivity {
         } else {
             picUrl = SharedUtils.server + "pic/" + song.getPic_id();
         }
-        /*albumart.setImageUrl(picUrl, new GlideImageView.LoadListener() {
-            @Override
-            public void onImageLoaded(GlideImageView imageView) {
-                scheduleStartPostponedTransition(imageView);
-            }
-        });*/
         if (SharedUtils.getShuffle(this)) {
             pager.setCurrentItem(song_index, false);
         } else {
             pager.setCurrentItem(song_index);
         }
-        scheduleStartPostponedTransition(pager);
-        Glide.with(getApplicationContext())
-                .load(picUrl)
+        GlideApp.with(getApplicationContext())
                 .asBitmap()
+                .load(picUrl)
                 .into(new SimpleTarget<Bitmap>() {
                     @Override
-                    public void onResourceReady(Bitmap resource, GlideAnimation<? super Bitmap> glideAnimation) {
+                    public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> transition) {
                         Palette.from(resource).generate(new Palette.PaletteAsyncListener() {
                             public void onGenerated(Palette palette) {
                                 setUpBackgroundColor(header_view, palette);
@@ -660,18 +617,5 @@ public class NowPlayingActivity extends BaseActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
-    }
-
-    private void scheduleStartPostponedTransition(final View sharedElement) {
-        sharedElement.getViewTreeObserver().addOnPreDrawListener(
-                new ViewTreeObserver.OnPreDrawListener() {
-                    @Override
-                    public boolean onPreDraw() {
-                        sharedElement.getViewTreeObserver().removeOnPreDrawListener(this);
-                        supportStartPostponedEnterTransition();
-                        return true;
-                    }
-                }
-        );
     }
 }
