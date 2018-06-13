@@ -52,16 +52,17 @@ public class SharedUtils {
         return preferences.getString("VERSION", "0");
     }
 
-    public static void setRepeatMode(Context context, int mode) {
+    public static void setRepeatMode(Context context, PlaybackMode mode) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         SharedPreferences.Editor editor = preferences.edit();
-        editor.putInt("MODE", mode);
+        editor.putInt("MODE", mode.ordinal());
         editor.apply();
     }
 
-    public static int getRepeatMode(Context context) {
+    public static PlaybackMode getRepeatMode(Context context) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return preferences.getInt("MODE", 0);
+        int mode = preferences.getInt("MODE", 0);
+        return PlaybackMode.values()[mode];
     }
 
     public static void setShuffle(Context context, boolean suffle) {

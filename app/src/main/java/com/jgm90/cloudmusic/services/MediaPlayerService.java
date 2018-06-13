@@ -42,6 +42,7 @@ import com.jgm90.cloudmusic.events.IsPlayingEvent;
 import com.jgm90.cloudmusic.events.OnSourceChangeEvent;
 import com.jgm90.cloudmusic.events.PlayPauseEvent;
 import com.jgm90.cloudmusic.models.SongModel;
+import com.jgm90.cloudmusic.utils.PlaybackMode;
 import com.jgm90.cloudmusic.utils.PlaybackStatus;
 import com.jgm90.cloudmusic.utils.SharedUtils;
 
@@ -387,13 +388,14 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
 
     @Override
     public void onCompletion(MediaPlayer mp) {
+        PlaybackMode mode = SharedUtils.getRepeatMode(this);
         if (audioIndex == audioList.size() - 1) {
             //if last in playlist
-            if (SharedUtils.getRepeatMode(this) == 1) {
+            if (mode == PlaybackMode.REPEAT) {
                 mediaPlayer.setLooping(false);
                 audioIndex = 0;
                 activeAudio = audioList.get(audioIndex);
-            } else if (SharedUtils.getRepeatMode(this) == 2) {
+            } else if (mode == PlaybackMode.REPEAT_ONE) {
                 mediaPlayer.setLooping(true);
                 mediaPlayer.start();
                 return;
@@ -406,7 +408,7 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
             }
         } else {
             //get next in playlist
-            if (SharedUtils.getRepeatMode(this) != 2) {
+            if (mode != PlaybackMode.REPEAT_ONE) {
                 mediaPlayer.setLooping(false);
                 activeAudio = audioList.get(++audioIndex);
             } else {

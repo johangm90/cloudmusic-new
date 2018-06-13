@@ -4,10 +4,13 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.support.annotation.NonNull;
 import android.support.annotation.Nullable;
+import android.support.v4.view.PagerAdapter;
 import android.support.v4.view.ViewPager;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
+
+import com.jgm90.cloudmusic.adapters.InfinitePagerAdapter;
 
 public class CMViewPager extends ViewPager implements ViewPager.PageTransformer {
 
@@ -37,6 +40,60 @@ public class CMViewPager extends ViewPager implements ViewPager.PageTransformer 
 
     public int dp2px(Resources resource, int dp) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, dp, resource.getDisplayMetrics());
+    }
+
+    @Override
+    public void setAdapter(PagerAdapter adapter) {
+        super.setAdapter(adapter);
+        // offset first element so that we can scroll to the left
+        setCurrentItem(0);
+    }
+
+    @Override
+    public void setCurrentItem(int item) {
+        // offset the current item to ensure there is space to scroll
+        setCurrentItem(item, false);
+    }
+
+    @Override
+    public void setCurrentItem(int item, boolean smoothScroll) {
+        if (getAdapter().getCount() == 0) {
+            super.setCurrentItem(item, smoothScroll);
+            return;
+        }
+        item = getOffsetAmount() + (item % getAdapter().getCount());
+        super.setCurrentItem(item, smoothScroll);
+    }
+
+    @Override
+    public int getCurrentItem() {
+        if (getAdapter().getCount() == 0) {
+            return super.getCurrentItem();
+        }
+        int position = super.getCurrentItem();
+        if (getAdapter() instanceof InfinitePagerAdapter) {
+            InfinitePagerAdapter infAdapter = (InfinitePagerAdapter) getAdapter();
+            // Return the actual item position in the data backing InfinitePagerAdapter
+            return (position % infAdapter.getRealCount());
+        } else {
+            return super.getCurrentItem();
+        }
+    }
+
+    private int getOffsetAmount() {
+        if (getAdapter().getCount() == 0) {
+            return 0;
+        }
+        if (getAdapter() instanceof InfinitePagerAdapter) {
+            InfinitePagerAdapter infAdapter = (InfinitePagerAdapter) getAdapter();
+            // allow for 100 back cycles from the beginning
+            // should be enough to create an illusion of infinity
+            // warning: scrolling to very high values (1,000,000+) results in
+            // strange drawing behaviour
+            return infAdapter.getRealCount() * 100;
+        } else {
+            return 0;
+        }
     }
 
     public void setAnimationEnabled(boolean enable) {
