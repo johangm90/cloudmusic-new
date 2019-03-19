@@ -38,7 +38,6 @@ dependencies {
     implementation "androidx.cardview:cardview:${slv}"
     implementation "androidx.recyclerview:recyclerview:${slv}"
     implementation "androidx.palette:palette:${slv}"
-    implementation "androidx.percentlayout:percentlayout:${slv}"
     implementation "androidx.media:media:1.0.1"
     implementation "androidx.dynamicanimation:dynamicanimation:${slv}"
     implementation "frankiesardo:icepick:${ipv}"

@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/album_art"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="centerCrop" />
+        android:layout_width="300dp"
+        android:layout_height="300dp"
+        android:layout_centerInParent="true"
+        android:scaleType="centerCrop"
+        tools:src="@drawable/default_cover" />
 
     <RelativeLayout
         android:id="@+id/lyrics_view"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_width="300dp"
+        android:layout_height="300dp"
+        android:layout_centerInParent="true"
         android:layout_gravity="center"
         android:background="#64333333"
         android:visibility="gone">
@@ -28,10 +31,10 @@
             android:layout_marginRight="16dp"
             android:background="@drawable/rouded_corner"
             android:gravity="center"
-            android:paddingBottom="5dp"
             android:paddingLeft="10dp"
-            android:paddingRight="10dp"
             android:paddingTop="5dp"
+            android:paddingRight="10dp"
+            android:paddingBottom="5dp"
             android:textColor="#fff"
             android:textSize="16sp"
             tools:text="Current line" />
@@ -43,8 +46,8 @@
             android:layout_below="@+id/lbl_currect_line"
             android:layout_centerHorizontal="true"
             android:layout_marginLeft="16dp"
-            android:layout_marginRight="16dp"
             android:layout_marginTop="5dp"
+            android:layout_marginRight="16dp"
             android:background="#00000000"
             android:gravity="center"
             android:padding="5dp"
@@ -54,4 +57,4 @@
 
     </RelativeLayout>
 
-</FrameLayout>
+</RelativeLayout>

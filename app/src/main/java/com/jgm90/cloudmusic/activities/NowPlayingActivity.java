@@ -8,15 +8,6 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.coordinatorlayout.widget.CoordinatorLayout;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import androidx.core.content.ContextCompat;
-import androidx.viewpager.widget.ViewPager;
-import androidx.appcompat.app.ActionBar;
-import androidx.palette.graphics.Palette;
-import androidx.appcompat.widget.Toolbar;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Menu;
@@ -30,6 +21,7 @@ import android.widget.TextView;
 
 import com.bumptech.glide.request.target.SimpleTarget;
 import com.bumptech.glide.request.transition.Transition;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.jgm90.cloudmusic.GlideApp;
 import com.jgm90.cloudmusic.R;
 import com.jgm90.cloudmusic.adapters.InfinitePagerAdapter;
@@ -56,6 +48,14 @@ import org.greenrobot.eventbus.ThreadMode;
 
 import java.util.List;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.widget.Toolbar;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.content.ContextCompat;
+import androidx.palette.graphics.Palette;
+import androidx.viewpager.widget.ViewPager;
 import app.minimize.com.seek_bar_compat.SeekBarCompat;
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -211,9 +211,8 @@ public class NowPlayingActivity extends BaseActivity {
         } else {
             song_index = MediaPlayerService.audioIndex;
         }
-        pager.setCurrentItem(song_index);
         lastPosition = pager.getCurrentItem();
-        setupLyricsView();
+        pager.setCurrentItem(song_index);
         if (savedInstanceState != null) {
             song = savedInstanceState.getParcelable(SONG_OBJECT);
             lyricModel = savedInstanceState.getParcelable(LYRICS_OBJECT);
@@ -245,7 +244,7 @@ public class NowPlayingActivity extends BaseActivity {
                 playAudio();
                 MediaPlayerService.audioList = audioList;
                 MediaPlayerService.audioIndex = song_index;
-                main_handler.post(loadInfo);
+                //main_handler.post(loadInfo);
             } else {
                 song_index = MediaPlayerService.audioIndex;
                 song = MediaPlayerService.song;
@@ -279,13 +278,6 @@ public class NowPlayingActivity extends BaseActivity {
         EventBus.getDefault().removeStickyEvent(OnSourceChangeEvent.class);
         EventBus.getDefault().register(this);
         init();
-    }
-
-    public void setupLyricsView() {
-        song = audioList.get(song_index);
-        lyricsView = pager.findViewWithTag("lyricsView_" + song.getId());
-        currentLine = pager.findViewWithTag("currentView_" + song.getId());
-        nextLine = pager.findViewWithTag("nextView_" + song.getId());
     }
 
     public void setupToolbar() {
@@ -402,7 +394,7 @@ public class NowPlayingActivity extends BaseActivity {
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
     public void setInfo(OnSourceChangeEvent event) {
         Log.d("Event", event.message);
-        resetLyricsView();
+        //resetLyricsView();
         song_index = player_service.current_index();
         main_handler.post(loadInfo);
     }
@@ -424,8 +416,8 @@ public class NowPlayingActivity extends BaseActivity {
         song = audioList.get(song_index);
         lyricsView = pager.findViewWithTag("lyricsView_" + song.getId());
         currentLine = pager.findViewWithTag("currentView_" + song.getId());
-        nextLine = pager.findViewWithTag("nextVew_" + song.getId());
-        try {
+        nextLine = pager.findViewWithTag("nextView_" + song.getId());
+        if (lyricsView != null) {
             if (!TextUtils.isEmpty(song.getLocal_lyric())) {
                 lyricModel = new LyricModel(1, 1, song.getLocal_lyric(), 200);
                 lyrics = Lyrics.parse(lyricModel.getLyric());
@@ -463,8 +455,6 @@ public class NowPlayingActivity extends BaseActivity {
                     }
                 });
             }
-        } catch (Exception e) {
-            e.printStackTrace();
         }
     }
 
@@ -497,11 +487,12 @@ public class NowPlayingActivity extends BaseActivity {
         } else {
             picUrl = SharedUtils.server + "pic/" + song.getPic_id();
         }
-        /*if (SharedUtils.getShuffle(this)) {
+        lastPosition = song_index;
+        if (SharedUtils.getShuffle(this)) {
             pager.setCurrentItem(song_index, false);
         } else {
-            pager.setCurrentItem(song_index);
-        }*/
+            pager.setCurrentItem(song_index, true);
+        }
         GlideApp.with(getApplicationContext())
                 .asBitmap()
                 .load(picUrl)
@@ -625,7 +616,7 @@ public class NowPlayingActivity extends BaseActivity {
                 @Override
                 public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
                     if (b) {
-                        resetLyricsView();
+                        //resetLyricsView();
                         player_service.seek(i);
                     }
                 }

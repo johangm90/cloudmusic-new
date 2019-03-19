@@ -1,6 +1,7 @@
 package com.jgm90.cloudmusic.services;
 
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
@@ -14,16 +15,11 @@ import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.session.MediaSessionManager;
 import android.os.Binder;
+import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.RemoteException;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.core.app.NotificationCompat;
-import androidx.core.content.ContextCompat;
 import android.support.v4.media.MediaMetadataCompat;
-import androidx.media.app.NotificationCompat.MediaStyle;
-import androidx.media.session.MediaButtonReceiver;
 import android.support.v4.media.session.MediaControllerCompat;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
@@ -54,6 +50,12 @@ import java.io.File;
 import java.util.List;
 import java.util.Random;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
+import androidx.media.app.NotificationCompat.MediaStyle;
+import androidx.media.session.MediaButtonReceiver;
 import retrofit2.Call;
 
 public class MediaPlayerService extends Service implements MediaPlayer.OnCompletionListener,
@@ -848,8 +850,20 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
             play_pauseAction = mPlayIntent;
             action = "play";
         }
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager notificationManager =
+                    (NotificationManager) this.getSystemService(Context.NOTIFICATION_SERVICE);
+            NotificationChannel channel = new NotificationChannel("100",
+                    "playback",
+                    NotificationManager.IMPORTANCE_LOW);
+            channel.setDescription("CloudMusic channel");
+            channel.enableVibration(true);
+            channel.setVibrationPattern(new long[]{0});
+            channel.enableLights(false);
+            notificationManager.createNotificationChannel(channel);
+        }
         // Create a new Notification
-        final NotificationCompat.Builder notificationBuilder = (NotificationCompat.Builder) new NotificationCompat.Builder(this, "playback")
+        final NotificationCompat.Builder notificationBuilder = new NotificationCompat.Builder(this, "100")
                 .setShowWhen(false)
                 // Set the Notification style
                 .setStyle(new MediaStyle()
@@ -858,7 +872,8 @@ public class MediaPlayerService extends Service implements MediaPlayer.OnComplet
                         // Show our playback controls in the compact notification view.
                         .setShowActionsInCompactView(0, 1, 2))
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setPriority(2)
+                .setPriority(Notification.PRIORITY_DEFAULT)
+                .setVibrate(new long[]{0})
                 .setContentIntent(createContentIntent())
                 .setColor(ContextCompat.getColor(this, R.color.colorPrimary))
                 .setSmallIcon(R.drawable.ic_logo)
