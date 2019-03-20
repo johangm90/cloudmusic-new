@@ -394,15 +394,17 @@ public class NowPlayingActivity extends BaseActivity {
     @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
     public void setInfo(OnSourceChangeEvent event) {
         Log.d("Event", event.message);
-        //resetLyricsView();
+        resetLyricsView();
         song_index = player_service.current_index();
         main_handler.post(loadInfo);
     }
 
     private void resetLyricsView() {
-        current_line = 0;
-        currentLine.setText("");
-        nextLine.setText("");
+        if (currentLine != null && nextLine != null) {
+            current_line = 0;
+            currentLine.setText("");
+            nextLine.setText("");
+        }
     }
 
     public void getDetail(String id) {
@@ -616,7 +618,7 @@ public class NowPlayingActivity extends BaseActivity {
                 @Override
                 public void onProgressChanged(SeekBar seekBar, int i, boolean b) {
                     if (b) {
-                        //resetLyricsView();
+                        resetLyricsView();
                         player_service.seek(i);
                     }
                 }
