@@ -16,7 +16,7 @@ import java.util.Locale;
 
 public class SharedUtils {
 
-    public static String server = "https://app.jgm90.com/cmapi/tencent/";
+    public static String server = "https://app.jgm90.com/cmapi/netease/";
     public static int rv_anim_duration = 300;
 
     public static final String makeShortTimeString(final Context context, long secs) {

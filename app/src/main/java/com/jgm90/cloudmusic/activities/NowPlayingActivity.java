@@ -435,7 +435,7 @@ public class NowPlayingActivity extends BaseActivity {
                     public void onResponse(Call<LyricModel> call, Response<LyricModel> response) {
                         if (response.isSuccessful()) {
                             lyricModel = response.body();
-                            if (lyricModel.getLyric() != null) {
+                            if (lyricModel.getLyric() != null && !lyricModel.getLyric().isEmpty()) {
                                 Log.i("Lyrics", lyricModel.getLyric());
                                 lyrics = Lyrics.parse(lyricModel.getLyric());
                                 lyrics_handler.postDelayed(mUpdateLyrics, 10);
