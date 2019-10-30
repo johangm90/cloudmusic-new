@@ -45,7 +45,8 @@
     </plurals>
 
     <string name="changelog"><![CDATA[
-        <b>[NEW]</b> Initial release<br/>
+        <b>[NEW]</b> Lanzamiento inicial beta<br/>
+        <b>[NOTE]</b> Tiene muchos bugs xd<br/>
     ]]></string>
     <string name="title_activity_playlist_detail">Playlist</string>
 </resources>

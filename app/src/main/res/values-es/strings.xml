@@ -25,7 +25,8 @@
     <string name="action_add_playlist">Add playlist</string>
 
     <string name="changelog"><![CDATA[
-        <b>[NEW]</b> Lanzamiento inicial<br/>
+        <b>[NEW]</b> Lanzamiento inicial beta<br/>
+        <b>[NOTE]</b> Tiene muchos bugs xd<br/>
     ]]></string>
     <string name="search_message">Busqueda Cloud Music\n Busca tu canción favorita</string>
     <string name="search">Buscar</string>
